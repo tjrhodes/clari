@@ -9,13 +9,17 @@
     "lint": "eslint",
     "read-letters": "tsx --env-file=.env.local scripts/read-letters.ts",
     "evals": "tsx --env-file=.env.local scripts/run-evals.ts",
-    "score-saved": "tsx scripts/score-saved.ts"
+    "score-saved": "tsx scripts/score-saved.ts",
+    "sync-site-look": "tsx scripts/sync-site-look.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@gsap/react": "^2.1.2",
+    "better-auth": "^1.7.29",
     "gsap": "^3.15.1",
+    "mongodb": "^7.9.1",
     "next": "16.4.6",
+    "partial-json": "^0.1.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4.6.7"

@@ -22,15 +22,35 @@ const MOST_TOKENS_CLAUDE_MAY_WRITE = 4000;
  * `today` can be fixed (YYYY-MM-DD) so that evals give repeatable results.
  */
 export async function readLetter(pages: File[], language: ReaderLanguage, today = todayInItaly()) {
-  const answer = await claude.messages.parse({
+  const answer = await claude.messages.parse(await requestToReadLetter(pages, language, today));
+  return whatTheReadingGave(answer);
+}
+
+/**
+ * The same, but hands over Claude's answer bit by bit as it is written,
+ * so the reader can watch it arrive. `onText` gets each new piece of text.
+ */
+export async function readLetterLive(pages: File[], language: ReaderLanguage, onText: (newText: string) => void) {
+  const stream = claude.messages.stream(await requestToReadLetter(pages, language, todayInItaly()));
+  stream.on("text", (newText) => onText(newText));
+  return whatTheReadingGave(await stream.finalMessage());
+}
+
+/** The request both ways of reading send: model, instructions, pages and answer format. */
+async function requestToReadLetter(pages: File[], language: ReaderLanguage, today: string) {
+  return {
     model: LETTER_READER_MODEL,
     max_tokens: MOST_TOKENS_CLAUDE_MAY_WRITE,
     system: advisorInstructions(language, today),
-    messages: [{ role: "user", content: await pagesAsClaudeContent(pages) }],
+    messages: [{ role: "user" as const, content: await pagesAsClaudeContent(pages) }],
     output_config: { format: zodOutputFormat(LetterReading) },
-  });
+  };
+}
+
+/** The checked reading, the tokens used and what they cost. */
+function whatTheReadingGave(answer: { parsed_output?: LetterReading | null; usage: Anthropic.Usage }) {
   return {
-    reading: answer.parsed_output,
+    reading: answer.parsed_output ?? null,
     usage: answer.usage,
     costInDollars: costOfLetterReading(answer.usage),
   };

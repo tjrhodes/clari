@@ -1,0 +1,80 @@
+/**
+ * Saving and finding letters in MongoDB.
+ *
+ * A letter's dates live inside its reading, so there is only one copy of
+ * each date (one source of truth). The deadlines list is worked out from
+ * the letters each time it's shown.
+ * Every function takes the user's id, so nobody can reach another user's letters.
+ */
+import { ObjectId } from "mongodb";
+import { database } from "../db/mongo";
+import type { LetterReading, ReaderLanguage } from "../letter/letter-reading";
+
+/** A letter as stored. Page images are not kept (only what Claude read). */
+export type StoredLetter = {
+  _id: ObjectId;
+  userId: string;
+  createdAt: Date;
+  language: ReaderLanguage;
+  pageCount: number;
+  done: boolean;
+  reading: LetterReading;
+  promptVersion: string;
+};
+
+/** One Claude call, kept so cost and speed can be tracked. */
+export type StoredAnalysis = {
+  letterId: ObjectId;
+  userId: string;
+  createdAt: Date;
+  model: string;
+  promptVersion: string;
+  usage: object;
+  costInDollars: number;
+  milliseconds: number;
+};
+
+const letters = () => database.collection<StoredLetter>("letters");
+const analyses = () => database.collection<StoredAnalysis>("analyses");
+
+/** What's needed to save a freshly read letter. */
+export type NewLetter = Omit<StoredLetter, "_id" | "createdAt" | "done">;
+
+/** Saves a letter and the Claude call that read it. Returns the letter's id. */
+export async function saveLetter(letter: NewLetter, analysis: Omit<StoredAnalysis, "letterId" | "userId" | "createdAt">) {
+  const createdAt = new Date();
+  const { insertedId } = await letters().insertOne({ ...letter, createdAt, done: false } as StoredLetter);
+  await analyses().insertOne({ ...analysis, letterId: insertedId, userId: letter.userId, createdAt });
+  return insertedId.toHexString();
+}
+
+/** The user's letters, newest first. */
+export function lettersOf(userId: string) {
+  return letters().find({ userId }).sort({ createdAt: -1 }).toArray();
+}
+
+/** One of the user's letters, or null if the id is wrong or it belongs to someone else. */
+export async function letterOf(userId: string, letterId: string) {
+  if (!ObjectId.isValid(letterId)) return null;
+  return letters().findOne({ _id: new ObjectId(letterId), userId });
+}
+
+/** Marks a letter as dealt with (or not). Its dates then leave (or rejoin) the deadlines list. */
+export async function markLetterDone(userId: string, letterId: string, done: boolean) {
+  if (!ObjectId.isValid(letterId)) return;
+  await letters().updateOne({ _id: new ObjectId(letterId), userId }, { $set: { done } });
+}
+
+/** A date from one of the user's letters, with where it came from. */
+export type DateAhead = LetterReading["keyDates"][number] & { letterId: string; sender: string; dateIndex: number };
+
+/** Dates from today on, from letters not yet marked done, soonest first. */
+export async function datesAheadFor(userId: string, today: string): Promise<DateAhead[]> {
+  const openLetters = await letters().find({ userId, done: false }).toArray();
+  return openLetters
+    .flatMap((letter) => letter.reading.keyDates.map((keyDate, dateIndex) => ({
+      ...keyDate, dateIndex, letterId: letter._id.toHexString(), sender: letter.reading.sender,
+    })))
+    .filter((keyDate) => keyDate.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}

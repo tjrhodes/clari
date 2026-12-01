@@ -1,0 +1,15 @@
+# MongoDB for developing clari on your own machine.
+#   Start:  docker compose up -d
+#   Stop:   docker compose down          (data is kept in the clari-mongo volume)
+#   Wipe:   docker compose down -v
+# It only listens on 127.0.0.1, so nothing outside this computer can reach it.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - clari-mongo:/data/db
+volumes:
+  clari-mongo:
