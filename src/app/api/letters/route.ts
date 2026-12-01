@@ -5,6 +5,7 @@
  * repeated) and their language ("language": "en" or "it"). The answer is a
  * stream of ReadingEvents, one JSON object per line: Claude's answer as it
  * is written, then the id the finished reading was saved under.
+ * (X-Accel-Buffering: no tells nginx to pass each line on at once.)
  */
 import { signedInUser } from "@/lib/auth/signed-in-user";
 import { explainFailure } from "@/lib/letter/explain-failure";
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   const letter = pagesFromForm(await request.formData());
   if ("problem" in letter) return Response.json({ error: letter.problem }, { status: 400 });
   const events = readAndSaveAsEvents(user.id, letter.pages, letter.language);
-  return new Response(events, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(events, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
 }
 
 /** A stream that sends Claude's answer as it comes, then "saved" (or "problem"). */
