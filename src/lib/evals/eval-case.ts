@@ -28,7 +28,7 @@ export const EvalCase = z.object({
   documentKind: anyOf(field.documentKind),
   senderCategory: anyOf(field.senderCategory),
   needsActionNow: anyOf(field.needsActionNow),
-  riskLevel: anyOf(field.riskLevel),
+  priority: anyOf(field.priority),
   draftReply: z.boolean().optional().describe("Whether a draft reply should be written"),
   keyDates: z.array(ExpectedDate).optional(),
   amounts: z.array(ExpectedAmount).optional(),

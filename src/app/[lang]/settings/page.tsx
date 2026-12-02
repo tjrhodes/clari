@@ -1,0 +1,33 @@
+/**
+ * Settings: whether to keep letter photos, a link to the privacy page,
+ * and deleting the account with everything in it.
+ */
+import Link from "next/link";
+import { Suspense } from "react";
+import { Loading } from "@/components/Loading";
+import { userOrSendHome } from "@/lib/auth/signed-in-user";
+import { dictionary, pageLanguage } from "@/lib/i18n/dictionary";
+import { settingsOf } from "@/lib/settings/settings-store";
+import { DeleteEverythingButton, KeepPhotosSwitch } from "./SettingsControls";
+
+export default function SettingsPage() {
+  return <Suspense fallback={<Loading />}><ReaderSettings /></Suspense>;
+}
+
+/** Loads the reader's settings and shows them. */
+async function ReaderSettings() {
+  const [language, words] = await Promise.all([pageLanguage(), dictionary()]);
+  const user = await userOrSendHome(language);
+  const { keepPhotos } = await settingsOf(user.id);
+  return (
+    <main className="wrap py-8 space-y-8 max-w-2xl!">
+      <h1 className="text-4xl">{words.settings.title}</h1>
+      <KeepPhotosSwitch keepPhotos={keepPhotos} words={words.settings} />
+      <p><Link href={`/${language}/privacy`}>{words.settings.privacy}</Link></p>
+      <section className="space-y-3 border-t border-(--line) pt-6">
+        <p className="text-(--mute)">{words.settings.deleteEverythingHelp}</p>
+        <DeleteEverythingButton language={language} words={words.settings} />
+      </section>
+    </main>
+  );
+}

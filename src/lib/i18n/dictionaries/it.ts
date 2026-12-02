@@ -2,7 +2,7 @@
 import type { en } from "./en";
 
 export const it: typeof en = {
-  nav: { scan: "Scansiona", letters: "Lettere", deadlines: "Scadenze", signOut: "Esci", switchLanguage: "English" },
+  nav: { scan: "Scansiona", letters: "Lettere", deadlines: "Scadenze", settings: "Impostazioni", signOut: "Esci", switchLanguage: "English" },
   home: {
     title: "Capire le lettere degli uffici pubblici italiani",
     intro: "Fotografa una lettera dell'Agenzia delle Entrate, dell'INPS, del comune o dell'ASL. clari ti spiega cos'è, cosa chiede e entro quando.",
@@ -30,8 +30,11 @@ export const it: typeof en = {
     unsure: "da verificare",
     actionNeeded: "Da fare",
     nothingToDo: "Niente da fare ora",
-    risk: { low: "Rischio basso", medium: "Rischio medio", high: "Rischio alto: chiedi consiglio" },
+    priority: { low: "Priorità bassa", medium: "Priorità media", high: "Priorità alta: chiedi consiglio" },
     when: { today: "oggi", ahead: "tra {days} giorni", passed: "{days} giorni fa" },
+    workedOut: "Calcolata da clari: {amount} {unit} dal {date}",
+    augustBreak: "escluso dal 1 al 31 agosto",
+    units: { calendar_days: "giorni", working_days: "giorni lavorativi", months: "mesi" },
     addToCalendar: "Aggiungi al calendario",
     disclaimer: "clari spiega la tua lettera; non è una consulenza legale o fiscale. Per le lettere importanti, rivolgiti a un CAF, un patronato, un commercialista o un avvocato.",
     dateKinds: { deadline: "Scadenza", appointment: "Appuntamento", event: "Evento", starts: "Inizio", ends: "Fine", review: "Revisione" },
@@ -43,6 +46,32 @@ export const it: typeof en = {
     markDone: "Segna come gestita",
     markNotDone: "Segna come da gestire",
     done: "Gestita",
+    deleteLetter: "Elimina questa lettera",
+    reallyDeleteLetter: "Sì, eliminala",
+    photos: "Foto",
+  },
+  settings: {
+    title: "Impostazioni",
+    keepPhotos: "Conserva le foto delle mie lettere",
+    keepPhotosHelp: "Spento: clari conserva solo ciò che ha letto in ogni lettera, e le foto spariscono appena lette. Acceso: conserva anche le foto, così puoi rivederle. Solo tu puoi vederle.",
+    deleteEverything: "Elimina il mio account e tutto ciò che contiene",
+    deleteEverythingHelp: "Elimina tutte le tue lettere, letture, foto e impostazioni, e il tuo account clari. Non si può annullare.",
+    reallyDelete: "Sì, elimina tutto",
+    cancel: "Annulla",
+    privacy: "Come clari tratta i tuoi dati",
+  },
+  privacy: {
+    title: "Come clari tratta i tuoi dati",
+    footerLink: "Privacy",
+    sections: [
+      { heading: "Chi gestisce clari", body: "clari è un progetto personale di Tom Rhodes, realizzato per mostrare cosa sa fare. Spiega le lettere degli uffici pubblici italiani; non è una consulenza legale o fiscale. Non ha alcun legame con uffici pubblici, CAF o patronati." },
+      { heading: "Cosa conserva clari", body: "Il tuo nome e indirizzo email, dal tuo account Google. Per ogni lettera che scansioni: ciò che clari ha letto (mittente, date, importi, spiegazione), quando l'hai scansionata e quanto è costata la lettura. Le tue impostazioni." },
+      { heading: "Le tue foto", body: "Di base, foto e PDF vengono inviati a Claude per la lettura e clari non li conserva. Se attivi \"Conserva le foto delle mie lettere\" nelle Impostazioni, vengono salvati sul server di clari, visibili solo a te, finché non elimini la lettera o il tuo account." },
+      { heading: "Chi altro li tratta", body: "Anthropic, il cui modello Claude legge le pagine. Anthropic dichiara di eliminare ciò che riceve tramite la sua API, e le risposte, entro 30 giorni, salvo quando deve conservarli più a lungo per far rispettare le sue regole d'uso o per legge. Google, solo per l'accesso. OVH, un fornitore di hosting europeo, gestisce il server di clari." },
+      { heading: "Cookie", body: "Un cookie ti mantiene connesso e uno ricorda la tua lingua. Nessun tracciamento e nessuna pubblicità." },
+      { heading: "Eliminare i dati", body: "Puoi eliminare qualsiasi lettera dalla sua pagina, oppure il tuo account e tutto ciò che contiene dalle Impostazioni. Entrambe le cose hanno effetto subito." },
+      { heading: "Domande", body: "Contatta Tom tramite tomrhodes.it." },
+    ],
   },
   deadlines: {
     title: "In arrivo",

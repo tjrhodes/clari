@@ -2,7 +2,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { setLetterDone } from "./actions";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { deleteThisLetter, setLetterDone } from "./actions";
 
 type DoneButtonProps = { letterId: string; done: boolean; labels: { markDone: string; markNotDone: string } };
 
@@ -18,4 +19,11 @@ export function DoneButton({ letterId, done, labels }: DoneButtonProps) {
       {done ? labels.markNotDone : labels.markDone}
     </button>
   );
+}
+
+type DeleteLetterButtonProps = { letterId: string; language: string; labels: { deleteLetter: string; reallyDeleteLetter: string; cancel: string } };
+
+/** Deletes this letter after asking once more. */
+export function DeleteLetterButton({ letterId, language, labels }: DeleteLetterButtonProps) {
+  return <ConfirmButton label={labels.deleteLetter} confirmLabel={labels.reallyDeleteLetter} cancelLabel={labels.cancel} onConfirm={() => deleteThisLetter(letterId, language)} />;
 }

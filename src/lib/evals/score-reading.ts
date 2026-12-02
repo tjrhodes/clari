@@ -9,7 +9,7 @@ import type { EvalCase } from "./eval-case";
 export type Check = { name: string; passed: boolean; detail: string };
 
 /** The fields where the expected answer is a list of allowed values. */
-const CHOICE_FIELDS = ["fromPublicBody", "documentKind", "senderCategory", "needsActionNow", "riskLevel"] as const;
+const CHOICE_FIELDS = ["fromPublicBody", "documentKind", "senderCategory", "needsActionNow", "priority"] as const;
 
 /** Runs every check that the expected case asks for. */
 export function scoreReading(reading: LetterReading, expected: EvalCase, neverMention: string[]): Check[] {

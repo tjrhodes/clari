@@ -15,7 +15,9 @@ import { pagesFromForm } from "@/lib/letter/page-rules";
 import { promptVersion } from "@/lib/letter/prompt-version";
 import { readLetterLive } from "@/lib/letter/read-letter";
 import { eventAsLine, type ReadingEvent } from "@/lib/letters/reading-events";
-import { saveLetter } from "@/lib/letters/letters-store";
+import { notePageFiles, saveLetter } from "@/lib/letters/letters-store";
+import { keepPhotos } from "@/lib/letters/photo-store";
+import { settingsOf } from "@/lib/settings/settings-store";
 
 /** Checks who is asking and what they sent, then streams the reading. */
 export async function POST(request: Request) {
@@ -35,6 +37,7 @@ function readAndSaveAsEvents(userId: string, pages: File[], language: ReaderLang
       const send = (event: ReadingEvent) => stream.enqueue(encoder.encode(eventAsLine(event)));
       try {
         const letterId = await readAndSave(userId, pages, language, (text) => send({ type: "text", text }));
+        await keepPhotosIfWanted(userId, letterId, pages);
         send({ type: "saved", letterId });
       } catch (error) {
         send({ type: "problem", message: explainFailure(error) });
@@ -55,4 +58,10 @@ async function readAndSave(userId: string, pages: File[], language: ReaderLangua
     { userId, language, pageCount: pages.length, reading, promptVersion: version },
     { model: LETTER_READER_MODEL, promptVersion: version, usage, costInDollars, milliseconds: Date.now() - startedAt },
   );
+}
+
+/** Keeps the pages on disk only if the reader has switched "keep photos" on. */
+async function keepPhotosIfWanted(userId: string, letterId: string, pages: File[]) {
+  if (!(await settingsOf(userId)).keepPhotos) return;
+  await notePageFiles(userId, letterId, await keepPhotos(userId, letterId, pages));
 }

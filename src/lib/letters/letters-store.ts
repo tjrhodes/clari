@@ -20,6 +20,8 @@ export type StoredLetter = {
   done: boolean;
   reading: LetterReading;
   promptVersion: string;
+  /** File names of the kept pages: only when the reader keeps photos. */
+  pageFiles?: string[];
 };
 
 /** One Claude call, kept so cost and speed can be tracked. */
@@ -63,6 +65,25 @@ export async function letterOf(userId: string, letterId: string) {
 export async function markLetterDone(userId: string, letterId: string, done: boolean) {
   if (!ObjectId.isValid(letterId)) return;
   await letters().updateOne({ _id: new ObjectId(letterId), userId }, { $set: { done } });
+}
+
+/** Notes the file names of a letter's kept pages. */
+export async function notePageFiles(userId: string, letterId: string, pageFiles: string[]) {
+  await letters().updateOne({ _id: new ObjectId(letterId), userId }, { $set: { pageFiles } });
+}
+
+/** Deletes one of the user's letters and the record of the Claude call that read it. */
+export async function deleteLetter(userId: string, letterId: string) {
+  if (!ObjectId.isValid(letterId)) return;
+  const _id = new ObjectId(letterId);
+  await letters().deleteOne({ _id, userId });
+  await analyses().deleteMany({ letterId: _id, userId });
+}
+
+/** Deletes every letter and every Claude-call record of the user. */
+export async function deleteAllLettersOf(userId: string) {
+  await letters().deleteMany({ userId });
+  await analyses().deleteMany({ userId });
 }
 
 /** A date from one of the user's letters, with where it came from. */

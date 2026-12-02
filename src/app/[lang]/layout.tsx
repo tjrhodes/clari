@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageTransition } from "@/components/PageTransition";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader, SiteHeaderPlaceholder } from "@/components/SiteHeader";
 import { LANGUAGES, isLanguage } from "@/lib/i18n/languages";
 import "../globals.css";
@@ -32,6 +33,7 @@ export default async function LanguageLayout({ children, params }: LayoutProps<"
       <body className="min-h-full flex flex-col">
         <Suspense fallback={<SiteHeaderPlaceholder />}><SiteHeader /></Suspense>
         <div id="page-area" className="flex-1">{children}</div>
+        <Suspense fallback={null}><SiteFooter /></Suspense>
         <Suspense fallback={null}><PageTransition /></Suspense>
       </body>
     </html>

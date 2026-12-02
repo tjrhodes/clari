@@ -10,6 +10,7 @@ import { advisorInstructions } from "./advisor-instructions";
 import { LetterReading, type ReaderLanguage } from "./letter-reading";
 import { LETTER_READER_MODEL, costOfLetterReading } from "./models";
 import { todayInItaly } from "./today";
+import { withDatesWorkedOut } from "../dates/work-out-dates";
 
 /** One client for the whole server. It reads ANTHROPIC_API_KEY from the environment. */
 const claude = new Anthropic();
@@ -47,10 +48,10 @@ async function requestToReadLetter(pages: File[], language: ReaderLanguage, toda
   };
 }
 
-/** The checked reading, the tokens used and what they cost. */
+/** The checked reading (counted dates worked out in code), the tokens used and what they cost. */
 function whatTheReadingGave(answer: { parsed_output?: LetterReading | null; usage: Anthropic.Usage }) {
   return {
-    reading: answer.parsed_output ?? null,
+    reading: answer.parsed_output ? withDatesWorkedOut(answer.parsed_output) : null,
     usage: answer.usage,
     costInDollars: costOfLetterReading(answer.usage),
   };

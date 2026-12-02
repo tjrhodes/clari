@@ -1,6 +1,6 @@
 /** Every word of clari's interface, in English. it.ts must have the same shape. */
 export const en = {
-  nav: { scan: "Scan", letters: "Letters", deadlines: "Deadlines", signOut: "Sign out", switchLanguage: "Italiano" },
+  nav: { scan: "Scan", letters: "Letters", deadlines: "Deadlines", settings: "Settings", signOut: "Sign out", switchLanguage: "Italiano" },
   home: {
     title: "Understand letters from Italian public offices",
     intro: "Photograph a letter from the Agenzia delle Entrate, INPS, the comune or the ASL. clari explains what it is, what it wants, and by when.",
@@ -28,8 +28,11 @@ export const en = {
     unsure: "check this",
     actionNeeded: "Needs action",
     nothingToDo: "Nothing to do now",
-    risk: { low: "Low risk", medium: "Medium risk", high: "High risk: get advice" },
+    priority: { low: "Low priority", medium: "Medium priority", high: "High priority: get advice" },
     when: { today: "today", ahead: "in {days} days", passed: "{days} days ago" },
+    workedOut: "Worked out by clari: {amount} {unit} from {date}",
+    augustBreak: "not counting 1–31 August",
+    units: { calendar_days: "days", working_days: "working days", months: "months" },
     addToCalendar: "Add to calendar",
     disclaimer: "clari explains your letter; it is not legal or tax advice. For important letters, talk to a CAF, patronato, commercialista or lawyer.",
     dateKinds: { deadline: "Deadline", appointment: "Appointment", event: "Event", starts: "Starts", ends: "Ends", review: "Review" },
@@ -41,6 +44,32 @@ export const en = {
     markDone: "Mark as dealt with",
     markNotDone: "Mark as not dealt with",
     done: "Dealt with",
+    deleteLetter: "Delete this letter",
+    reallyDeleteLetter: "Yes, delete it",
+    photos: "Photos",
+  },
+  settings: {
+    title: "Settings",
+    keepPhotos: "Keep the photos of my letters",
+    keepPhotosHelp: "Off: clari keeps only what it read from each letter, and the photos are gone as soon as it's read. On: the photos are kept too, so you can look at them again. Only you can see them.",
+    deleteEverything: "Delete my account and everything in it",
+    deleteEverythingHelp: "Deletes all your letters, readings, photos and settings, and your clari account. It can't be undone.",
+    reallyDelete: "Yes, delete everything",
+    cancel: "Cancel",
+    privacy: "How clari handles your data",
+  },
+  privacy: {
+    title: "How clari handles your data",
+    footerLink: "Privacy",
+    sections: [
+      { heading: "Who runs clari", body: "clari is a personal project by Tom Rhodes, built to show what it can do. It explains letters from Italian public offices; it is not legal or tax advice. It has no connection with any public office, CAF or patronato." },
+      { heading: "What clari keeps", body: "Your name and email address, from your Google account. For each letter you scan: what clari read from it (sender, dates, amounts, explanation), when you scanned it, and what reading it cost. Your settings." },
+      { heading: "Your photos", body: "By default, photos and PDFs are sent to Claude to be read and are not kept by clari. If you switch on \"Keep the photos of my letters\" in Settings, they are stored on clari's server, where only you can see them, until you delete the letter or your account." },
+      { heading: "Who else handles it", body: "Anthropic, whose Claude model reads your pages. Anthropic says it deletes what is sent through its API, and the answers, within 30 days, unless it must keep them longer to enforce its usage policy or by law. Google, only to sign you in. OVH, a European hosting company, runs clari's server." },
+      { heading: "Cookies", body: "One cookie keeps you signed in and one remembers your language. There is no tracking and no advertising." },
+      { heading: "Deleting", body: "You can delete any letter from its page, or delete your account and everything in it from Settings. Both take effect at once." },
+      { heading: "Questions", body: "Contact Tom through tomrhodes.it." },
+    ],
   },
   deadlines: {
     title: "Coming up",

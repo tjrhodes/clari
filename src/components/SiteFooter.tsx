@@ -1,0 +1,13 @@
+/** The small line at the bottom of every page: who made clari, and privacy. */
+import Link from "next/link";
+import { dictionary, pageLanguage } from "@/lib/i18n/dictionary";
+
+export async function SiteFooter() {
+  const [language, words] = await Promise.all([pageLanguage(), dictionary()]);
+  return (
+    <footer className="wrap flex gap-6 py-6 text-sm text-(--mute)">
+      <a href="https://tomrhodes.it">Tom Rhodes</a>
+      <Link href={`/${language}/privacy`}>{words.privacy.footerLink}</Link>
+    </footer>
+  );
+}

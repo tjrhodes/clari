@@ -24,10 +24,10 @@ export async function SiteHeader() {
   );
 }
 
-/** Scan, Letters, Deadlines. */
-function MainLinks({ language, words }: { language: string; words: { scan: string; letters: string; deadlines: string } }) {
+/** Scan, Letters, Deadlines, Settings. */
+function MainLinks({ language, words }: { language: string; words: { scan: string; letters: string; deadlines: string; settings: string } }) {
   const link = (path: string, label: string) => <Link href={`/${language}${path}`} className="text-white! no-underline hover:text-(--lichen)!">{label}</Link>;
-  return <>{link("", words.scan)}{link("/letters", words.letters)}{link("/deadlines", words.deadlines)}</>;
+  return <>{link("", words.scan)}{link("/letters", words.letters)}{link("/deadlines", words.deadlines)}{link("/settings", words.settings)}</>;
 }
 
 /** What shows in the bar's place for the moment before the real one is ready. */

@@ -10,7 +10,8 @@
     "read-letters": "tsx --env-file=.env.local scripts/read-letters.ts",
     "evals": "tsx --env-file=.env.local scripts/run-evals.ts",
     "score-saved": "tsx scripts/score-saved.ts",
-    "sync-site-look": "tsx scripts/sync-site-look.ts"
+    "sync-site-look": "tsx scripts/sync-site-look.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -26,13 +27,14 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

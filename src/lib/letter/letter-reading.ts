@@ -30,9 +30,23 @@ const DateKind = z
   .enum(["deadline", "appointment", "event", "starts", "ends", "review"])
   .describe("deadline: something must be done by then; appointment: the reader must be somewhere; event: something happens then; starts/ends: when something takes or stops taking effect; review: a planned re-check");
 
+/**
+ * How the letter counts a deadline ("entro 60 giorni dalla notifica").
+ * When Claude gives this, clari works the date out in code (lib/dates).
+ */
+export const DeadlineRule = z.object({
+  startDate: z.string().describe("YYYY-MM-DD the count starts from, as the letter states it (e.g. the notification date)"),
+  amount: z.number().int().describe("How many days or months"),
+  unit: z.enum(["calendar_days", "working_days", "months"]),
+  courtDeadline: z.boolean().describe("True if this is a deadline to go to court (ricorso giudiziario)"),
+  augustBreakApplies: z.boolean().describe("True only for court deadlines where the August suspension (sospensione feriale, 1-31 Aug) applies. Never for labour, social security or INPS matters, or for administrative deadlines"),
+});
+export type DeadlineRule = z.infer<typeof DeadlineRule>;
+
 /** A date that matters to the reader. Whether it has passed is worked out in code, not by Claude. */
 const KeyDate = z.object({
   date: z.string().describe("Absolute date as YYYY-MM-DD, never a relative one"),
+  countedFrom: DeadlineRule.nullable().describe("If the letter states this date as a count from a start date, the rule; otherwise null"),
   kind: DateKind,
   label: z.string().describe("What happens or must happen on this date, in the reader's language"),
   sourceQuote,
@@ -77,7 +91,7 @@ export const LetterReading = z.object({
   amounts: z.array(Amount),
   actions: z.array(z.string()).describe("The concrete steps the reader should take, in order, in their language"),
   consequences: z.string().describe("What happens if the reader ignores the letter, in their language"),
-  riskLevel: z.enum(["low", "medium", "high"]).describe("High means the reader should get professional help"),
+  priority: z.enum(["low", "medium", "high"]).describe("How soon and how seriously the reader should deal with this, as of today. high: act soon and consider professional help; medium: something to do, not urgent; low: nothing pressing"),
   draftReply: z.string().nullable().describe("A short draft reply in Italian, or null when no reply is needed"),
   unreadable: z.array(z.string()).describe("Only real reading problems: illegible text, cut-off lines, missing pages. Empty if there are none"),
 });

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # ...but the example file, with no real keys in it, is shared
 !.env.example
+
+# Kept letter photos (only for readers who switch "keep photos" on)
+/storage/
