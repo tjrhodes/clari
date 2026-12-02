@@ -28,7 +28,7 @@ const sourceQuote = z
 /** What a date in the letter means for the reader. */
 const DateKind = z
   .enum(["deadline", "appointment", "event", "starts", "ends", "review"])
-  .describe("deadline: something must be done by then; appointment: the reader must be somewhere; event: something happens then; starts/ends: when something takes or stops taking effect; review: a planned re-check");
+  .describe("deadline: the reader must do something by then (not a period that simply runs out for the office, which is 'ends'); appointment: the reader must be somewhere; event: something happens then; starts/ends: when something takes or stops taking effect; review: a planned re-check");
 
 /**
  * How the letter counts a deadline ("entro 60 giorni dalla notifica").
