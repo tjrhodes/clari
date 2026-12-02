@@ -36,8 +36,18 @@ function copyOfPageWhereItSits(pageArea: HTMLElement): HTMLElement {
   return copy;
 }
 
+/** Shows a small lichen spinner on the ghost, where the wave will start, while the new page loads. */
+export function showWaitingOn(ghost: Ghost): void {
+  const spinner = document.createElement("div");
+  spinner.className = "page-ghost-spinner";
+  spinner.style.left = `${ghost.origin.x}px`;
+  spinner.style.top = `${ghost.origin.y}px`;
+  ghost.element.append(spinner);
+}
+
 /** Spreads a circular hole from the ghost's origin until the ghost has gone. */
 export function wipeGhostAway(ghost: Ghost): void {
+  ghost.element.querySelector(".page-ghost-spinner")?.remove();
   const wave = { radius: 0 };
   gsap.to(wave, {
     radius: distanceToFurthestCorner(ghost.origin) + WAVE.softEdgePixels,
