@@ -3,7 +3,8 @@
 #   ./deploy/deploy.sh
 # Logs in as the VPS's own `clari` user (SSH host alias `clari-vps`, see
 # DEPLOY.md). Builds on the VPS, so native packages match its system.
-# Secrets (.env*) and local data are never sent.
+# Anything .gitignore leaves out (secrets, notes with keys, node_modules,
+# kept photos) is never sent: .gitignore is the one list of what stays home.
 set -euo pipefail
 
 VPS="${CLARI_VPS:-clari-vps}"
@@ -11,7 +12,8 @@ APP_FOLDER="app"   # /home/clari/app
 
 echo "Sending the code…"
 rsync -az --delete \
-  --exclude node_modules --exclude .next --exclude '.env*' --exclude .git --exclude storage \
+  --filter=':- .gitignore' \
+  --exclude .git --exclude 'ANTHROPIC*' \
   ./ "$VPS:$APP_FOLDER/"
 
 echo "Installing, building and restarting on the VPS…"
