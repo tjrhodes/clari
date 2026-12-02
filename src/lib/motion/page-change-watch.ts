@@ -8,16 +8,24 @@
  *    fallback for browsers without that API.
  * It also remembers where the pointer last was, so a back/forward wave
  * can start from the cursor too.
- * <PageTransition /> then collects the waiting ghost once the new page is in.
+ * Once the new page is on screen, wave-on-arrival.ts takes the waiting ghost.
  */
 import { takeGhostOfPage, type Ghost, type Point } from "./ghost";
-import { GHOST_GIVES_UP_AFTER_MS } from "./wave-settings";
+import { WAIT_FOR_CONTENT_AT_MOST_MS } from "./wave-settings";
 
 /** The ghost made for the page change that is under way, if any. */
 let waitingGhost: Ghost | null = null;
 
 /** The path of the page on screen, to tell a real page change from a #hash change. */
 let pathOnScreen = "";
+
+/**
+ * How many <PageTransition />s are watching. Each language's root layout has
+ * its own, and Next.js keeps a hidden one mounted for "back"; React stops a
+ * hidden one's effects, and that can happen after the shown one has started.
+ * The listeners are shared, so they go only when the last watcher stops.
+ */
+let watchers = 0;
 
 /** Where the pointer was last seen, or null if it hasn't been seen yet. */
 let lastPointer: Point | null = null;
@@ -34,14 +42,24 @@ const WATCHED_EVENTS: [string, EventListener][] = [
 type NavigationApi = EventTarget;
 const browserNavigation = () => (window as Window & { navigation?: NavigationApi }).navigation;
 
-/** Starts listening. Returns a function that stops listening again. */
+/** Starts listening (if no one else already is). Returns a function that stops this watcher. */
 export function startWatchingForPageChanges(): () => void {
-  WATCHED_EVENTS.forEach(([type, react]) => window.addEventListener(type, react, true));
-  browserNavigation()?.addEventListener("navigate", ghostBeforeTraverse);
+  watchers += 1;
+  if (watchers === 1) listenForPageChanges(true);
+  let stopped = false;
   return () => {
-    WATCHED_EVENTS.forEach(([type, react]) => window.removeEventListener(type, react, true));
-    browserNavigation()?.removeEventListener("navigate", ghostBeforeTraverse);
+    if (stopped) return; // stopping twice must not stop someone else's watch
+    stopped = true;
+    watchers -= 1;
+    if (watchers === 0) listenForPageChanges(false);
   };
+}
+
+/** Adds (true) or removes (false) every listener, from the one list. */
+function listenForPageChanges(listen: boolean): void {
+  const change = listen ? "addEventListener" : "removeEventListener";
+  WATCHED_EVENTS.forEach(([type, react]) => window[change](type, react, true));
+  browserNavigation()?.[change]("navigate", ghostBeforeTraverse);
 }
 
 /** Keeps the pointer's latest position. If it left the window (say, for the browser's back button), this is where it left. */
@@ -109,5 +127,5 @@ function leaveGhostWaiting(ghost: Ghost | null): void {
   waitingGhost = ghost;
   setTimeout(() => {
     if (ghost && waitingGhost === ghost) collectWaitingGhost()?.element.remove();
-  }, GHOST_GIVES_UP_AFTER_MS);
+  }, WAIT_FOR_CONTENT_AT_MOST_MS);
 }

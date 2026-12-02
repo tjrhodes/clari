@@ -6,6 +6,7 @@
  * Note: cloning copies the page's HTML, not what is drawn inside canvases.
  */
 import gsap from "gsap";
+import { PAGE_AREA_ATTRIBUTE, pageAreaOnScreen } from "./page-area";
 import { WAVE } from "./wave-settings";
 
 export type Point = { x: number; y: number };
@@ -13,7 +14,7 @@ export type Ghost = { element: HTMLElement; origin: Point };
 
 /** Copies the page as it looks right now into a fixed overlay. Null if motion is unwanted. */
 export function takeGhostOfPage(origin: Point): Ghost | null {
-  const pageArea = document.getElementById("page-area");
+  const pageArea = pageAreaOnScreen();
   if (!pageArea || readerPrefersLessMotion()) return null;
   const element = document.createElement("div");
   element.className = "page-ghost";
@@ -28,7 +29,7 @@ export function takeGhostOfPage(origin: Point): Ghost | null {
 function copyOfPageWhereItSits(pageArea: HTMLElement): HTMLElement {
   const whereItSits = pageArea.getBoundingClientRect();
   const copy = pageArea.cloneNode(true) as HTMLElement;
-  copy.removeAttribute("id");
+  copy.removeAttribute(PAGE_AREA_ATTRIBUTE); // the copy must never be taken for the real page
   copy.classList.add("page-ghost-copy");
   copy.style.top = `${whereItSits.top}px`;
   copy.style.left = `${whereItSits.left}px`;
@@ -36,18 +37,21 @@ function copyOfPageWhereItSits(pageArea: HTMLElement): HTMLElement {
   return copy;
 }
 
-/** Shows a small lichen spinner on the ghost, where the wave will start, while the new page loads. */
+/**
+ * Shows a small card with a lichen spinner in the middle of the screen,
+ * while the new page loads. Showing it again does nothing: one is enough.
+ */
 export function showWaitingOn(ghost: Ghost): void {
-  const spinner = document.createElement("div");
-  spinner.className = "page-ghost-spinner";
-  spinner.style.left = `${ghost.origin.x}px`;
-  spinner.style.top = `${ghost.origin.y}px`;
-  ghost.element.append(spinner);
+  if (ghost.element.querySelector(".page-ghost-waiting")) return;
+  const card = document.createElement("div");
+  card.className = "page-ghost-waiting";
+  card.append(Object.assign(document.createElement("div"), { className: "page-ghost-spinner" }));
+  ghost.element.append(card);
 }
 
 /** Spreads a circular hole from the ghost's origin until the ghost has gone. */
 export function wipeGhostAway(ghost: Ghost): void {
-  ghost.element.querySelector(".page-ghost-spinner")?.remove();
+  ghost.element.querySelector(".page-ghost-waiting")?.remove();
   const wave = { radius: 0 };
   gsap.to(wave, {
     radius: distanceToFurthestCorner(ghost.origin) + WAVE.softEdgePixels,

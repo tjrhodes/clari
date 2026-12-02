@@ -12,17 +12,15 @@ export const WAVE = {
 } as const;
 
 /**
- * If a ghost is made but no page change follows (a navigation that was
- * cancelled or failed), it is removed after this long so it can't get stuck.
- */
-export const GHOST_GIVES_UP_AFTER_MS = 4000;
-
-/**
  * After a page change, the wave waits until the new page's content is in
  * (no loading placeholder left showing). If that takes longer than this,
  * a spinner appears on the old page so the reader knows something's coming.
  */
 export const SPINNER_AFTER_MS = 800;
 
-/** The longest the wave waits for content before it plays anyway. */
+/**
+ * The longest the wave waits for content before it plays anyway.
+ * Also how long a ghost waits for its page change to happen at all (a slow
+ * server, or a navigation that was cancelled), before it is removed.
+ */
 export const WAIT_FOR_CONTENT_AT_MOST_MS = 10_000;

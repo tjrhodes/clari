@@ -3,7 +3,7 @@
  * (/en/…, /it/…), so it is known here and set on <html lang>.
  *
  * The header stays put while pages change; the page itself goes in
- * #page-area, which is what the ghost copies for the wave transition.
+ * the page area, which is what the ghost copies for the wave transition.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,6 +12,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader, SiteHeaderPlaceholder } from "@/components/SiteHeader";
 import { LANGUAGES, isLanguage } from "@/lib/i18n/languages";
+import { PAGE_AREA_MARK } from "@/lib/motion/page-area";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default async function LanguageLayout({ children, params }: LayoutProps<"
     <html lang={lang} className="h-full">
       <body className="min-h-full flex flex-col">
         <Suspense fallback={<SiteHeaderPlaceholder />}><SiteHeader /></Suspense>
-        <div id="page-area" className="flex-1 pb-16 md:pb-0">{children}</div>
+        <div {...PAGE_AREA_MARK} className="flex-1 pb-16 md:pb-0">{children}</div>
         <Suspense fallback={null}><SiteFooter /></Suspense>
         <Suspense fallback={null}><PageTransition /></Suspense>
       </body>

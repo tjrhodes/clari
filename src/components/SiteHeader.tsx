@@ -1,7 +1,7 @@
 /**
  * The bar across the top of every page (and, on phones, the tab bar along
  * the bottom). Both stay on screen while pages change: they're outside
- * #page-area, so the ghost never copies them.
+ * the page area, so the ghost never copies them.
  */
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin/is-admin";
