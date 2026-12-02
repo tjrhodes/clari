@@ -45,3 +45,8 @@ next-env.d.ts
 
 # Kept letter photos (only for readers who switch "keep photos" on)
 /storage/
+
+# Notes with keys or secrets must never be committed
+/*KEY*
+/*key*.txt
+/*secret*
