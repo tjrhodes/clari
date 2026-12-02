@@ -9,6 +9,7 @@ import { ReadingView } from "@/components/reading/ReadingView";
 import { userOrSendHome } from "@/lib/auth/signed-in-user";
 import { dictionary, pageLanguage } from "@/lib/i18n/dictionary";
 import { letterOf } from "@/lib/letters/letters-store";
+import { readingIn } from "@/lib/letters/reading-in-language";
 import { DeleteLetterButton, DoneButton } from "./DoneButton";
 
 export default function LetterPage({ params }: PageProps<"/[lang]/letters/[id]">) {
@@ -21,9 +22,10 @@ async function SavedLetter({ params }: { params: Promise<{ id: string }> }) {
   const user = await userOrSendHome(language);
   const letter = await letterOf(user.id, id);
   if (!letter) notFound();
+  const reading = await readingIn(letter, language);
   return (
     <main className="wrap py-8 space-y-6 max-w-2xl!">
-      <ReadingView reading={letter.reading} words={words.reading} language={language} letterId={id} inGoogleCalendar={Object.keys(letter.googleEventIds ?? {}).map(Number)} />
+      <ReadingView reading={reading} words={words.reading} language={language} letterId={id} inGoogleCalendar={Object.keys(letter.googleEventIds ?? {}).map(Number)} />
       <KeptPages letterId={id} pageFiles={letter.pageFiles} title={words.letters.photos} />
       <p className="flex flex-wrap gap-4">
         <DoneButton letterId={id} done={letter.done} labels={words.letters} />

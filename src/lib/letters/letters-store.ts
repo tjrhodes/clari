@@ -9,6 +9,7 @@
 import { ObjectId } from "mongodb";
 import { database } from "../db/mongo";
 import type { LetterReading, ReaderLanguage } from "../letter/letter-reading";
+import type { ReadingText } from "../letter/reading-text";
 
 /** A letter as stored. Page images are not kept (only what Claude read). */
 export type StoredLetter = {
@@ -24,6 +25,8 @@ export type StoredLetter = {
   pageFiles?: string[];
   /** Google Calendar event ids, by date number, for dates the reader added there. */
   googleEventIds?: Record<string, string>;
+  /** The reading's words in the other language, made the first time it's viewed there. */
+  translations?: Partial<Record<ReaderLanguage, ReadingText>>;
 };
 
 /** One Claude call, kept so cost and speed can be tracked. */
@@ -36,6 +39,8 @@ export type StoredAnalysis = {
   usage: object;
   costInDollars: number;
   milliseconds: number;
+  /** What the call was for (missing on older records, which were all readings). */
+  purpose?: "reading" | "translation";
 };
 
 const letters = () => database.collection<StoredLetter>("letters");
@@ -93,16 +98,13 @@ export async function deleteAllLettersOf(userId: string) {
   await analyses().deleteMany({ userId });
 }
 
-/** A date from one of the user's letters, with where it came from. */
-export type DateAhead = LetterReading["keyDates"][number] & { letterId: string; sender: string; dateIndex: number };
+/** Saves a translation of a letter's words, and the Claude call that made it. */
+export async function saveTranslation(letter: StoredLetter, language: ReaderLanguage, text: ReadingText, call: Omit<StoredAnalysis, "letterId" | "userId" | "createdAt" | "purpose">) {
+  await letters().updateOne({ _id: letter._id, userId: letter.userId }, { $set: { [`translations.${language}`]: text } });
+  await analyses().insertOne({ ...call, letterId: letter._id, userId: letter.userId, createdAt: new Date(), purpose: "translation" });
+}
 
-/** Dates from today on, from letters not yet marked done, soonest first. */
-export async function datesAheadFor(userId: string, today: string): Promise<DateAhead[]> {
-  const openLetters = await letters().find({ userId, done: false }).toArray();
-  return openLetters
-    .flatMap((letter) => letter.reading.keyDates.map((keyDate, dateIndex) => ({
-      ...keyDate, dateIndex, letterId: letter._id.toHexString(), sender: letter.reading.sender,
-    })))
-    .filter((keyDate) => keyDate.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
+/** The user's letters not yet marked as dealt with. */
+export function openLettersOf(userId: string) {
+  return letters().find({ userId, done: false }).toArray();
 }

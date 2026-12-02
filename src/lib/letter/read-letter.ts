@@ -4,16 +4,15 @@
  * Only ever runs on the server: it uses the API key, which must never
  * reach the browser.
  */
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { claude } from "./claude-client";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { advisorInstructions } from "./advisor-instructions";
 import { LetterReading, type ReaderLanguage } from "./letter-reading";
-import { LETTER_READER_MODEL, costOfLetterReading } from "./models";
+import { LETTER_READER_MODEL, costOf } from "./models";
 import { todayInItaly } from "./today";
 import { withDatesWorkedOut } from "../dates/work-out-dates";
 
-/** One client for the whole server. It reads ANTHROPIC_API_KEY from the environment. */
-const claude = new Anthropic();
 
 /** Room for a long reading plus a draft reply. */
 const MOST_TOKENS_CLAUDE_MAY_WRITE = 4000;
@@ -53,7 +52,7 @@ function whatTheReadingGave(answer: { parsed_output?: LetterReading | null; usag
   return {
     reading: answer.parsed_output ? withDatesWorkedOut(answer.parsed_output) : null,
     usage: answer.usage,
-    costInDollars: costOfLetterReading(answer.usage),
+    costInDollars: costOf(LETTER_READER_MODEL, answer.usage),
   };
 }
 

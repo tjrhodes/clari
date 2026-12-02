@@ -10,7 +10,9 @@ import { dictionary, pageLanguage, type Dictionary } from "@/lib/i18n/dictionary
 import { howFarAway, longDate } from "@/lib/i18n/formatting";
 import type { Language } from "@/lib/i18n/languages";
 import { todayInItaly } from "@/lib/letter/today";
-import { datesAheadFor, type DateAhead } from "@/lib/letters/letters-store";
+import { datesAheadIn, type DateAhead } from "@/lib/letters/dates-ahead";
+import { openLettersOf } from "@/lib/letters/letters-store";
+import { readingIn } from "@/lib/letters/reading-in-language";
 
 export default function DeadlinesPage() {
   return <Suspense fallback={<Loading />}><DatesAhead /></Suspense>;
@@ -20,7 +22,9 @@ export default function DeadlinesPage() {
 async function DatesAhead() {
   const [language, words] = await Promise.all([pageLanguage(), dictionary()]);
   const user = await userOrSendHome(language);
-  const dates = await datesAheadFor(user.id, todayInItaly());
+  const open = await openLettersOf(user.id);
+  const withReadings = await Promise.all(open.map(async (letter) => ({ letter, reading: await readingIn(letter, language) })));
+  const dates = datesAheadIn(withReadings, todayInItaly());
   return (
     <main className="wrap py-8 space-y-6 max-w-2xl!">
       <h1 className="text-4xl">{words.deadlines.title}</h1>

@@ -22,7 +22,7 @@ export const GHOST_GIVES_UP_AFTER_MS = 4000;
  * (no loading placeholder left showing). If that takes longer than this,
  * a spinner appears on the old page so the reader knows something's coming.
  */
-export const SPINNER_AFTER_MS = 400;
+export const SPINNER_AFTER_MS = 800;
 
 /** The longest the wave waits for content before it plays anyway. */
 export const WAIT_FOR_CONTENT_AT_MOST_MS = 10_000;
