@@ -18,6 +18,13 @@
  * Inside Tailwind's layers, so utility classes (py-8, text-white…) still win.
  */
 @layer base {
+  /* Always keep room for the scrollbar, so the page doesn't shift sideways
+     when a scrollbar comes or goes (say, while the wave waits for a long
+     page's content). Phones and overlay scrollbars take no room anyway. */
+  html {
+    scrollbar-gutter: stable;
+    background: var(--paper);
+  }
   body {
     margin: 0;
     font-family: var(--sans);
