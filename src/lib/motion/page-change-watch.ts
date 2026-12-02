@@ -1,9 +1,11 @@
 /**
- * Watches for the two ways a page change starts, and takes a ghost of the
+ * Watches for the ways a page change starts, and takes a ghost of the
  * page just before Next.js swaps it:
  *  - a click on a link to another page of this site,
- *  - the browser's back or forward button (a "popstate" event).
- * Both listeners use the capture phase, so they run before Next.js reacts.
+ *  - the browser's back or forward button. Next.js 16 handles these through
+ *    the Navigation API and redraws before "popstate" fires, so the ghost is
+ *    taken on the Navigation API's "navigate" event; "popstate" is only the
+ *    fallback for browsers without that API.
  * It also remembers where the pointer last was, so a back/forward wave
  * can start from the cursor too.
  * <PageTransition /> then collects the waiting ghost once the new page is in.
@@ -28,10 +30,18 @@ const WATCHED_EVENTS: [string, EventListener][] = [
   ["pointerdown", rememberPointer as EventListener],
 ];
 
+/** The Navigation API, where the browser has it (Chrome, Edge, Brave, recent Safari and Firefox). */
+type NavigationApi = EventTarget;
+const browserNavigation = () => (window as Window & { navigation?: NavigationApi }).navigation;
+
 /** Starts listening. Returns a function that stops listening again. */
 export function startWatchingForPageChanges(): () => void {
   WATCHED_EVENTS.forEach(([type, react]) => window.addEventListener(type, react, true));
-  return () => WATCHED_EVENTS.forEach(([type, react]) => window.removeEventListener(type, react, true));
+  browserNavigation()?.addEventListener("navigate", ghostBeforeTraverse);
+  return () => {
+    WATCHED_EVENTS.forEach(([type, react]) => window.removeEventListener(type, react, true));
+    browserNavigation()?.removeEventListener("navigate", ghostBeforeTraverse);
+  };
 }
 
 /** Keeps the pointer's latest position. If it left the window (say, for the browser's back button), this is where it left. */
@@ -57,9 +67,21 @@ function ghostBeforeLinkIsFollowed(click: MouseEvent): void {
   if (link) leaveGhostWaiting(takeGhostOfPage(whereTheClickCameFrom(click, link)));
 }
 
-/** Back or forward: ghost the page, starting the wave from the cursor (or the middle, if it's never been seen). */
+/** Back or forward, seen through the Navigation API: fires before Next.js redraws. */
+function ghostBeforeTraverse(event: Event): void {
+  const navigation = event as Event & { navigationType: string; destination: { url: string } };
+  const goingTo = new URL(navigation.destination.url).pathname;
+  if (navigation.navigationType === "traverse" && goingTo !== location.pathname) ghostFromTheCursor();
+}
+
+/** Back or forward in browsers without the Navigation API (the page hasn't been redrawn yet there). */
 function ghostBeforeHistoryMove(): void {
-  if (location.pathname === pathOnScreen) return; // only the #hash changed
+  if (waitingGhost || location.pathname === pathOnScreen) return; // already ghosted, or only the #hash changed
+  ghostFromTheCursor();
+}
+
+/** Ghosts the page with the wave starting at the cursor (or the middle, if it's never been seen). */
+function ghostFromTheCursor(): void {
   const middleOfScreen = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
   leaveGhostWaiting(takeGhostOfPage(lastPointer ?? middleOfScreen));
 }

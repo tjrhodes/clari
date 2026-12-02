@@ -24,7 +24,10 @@ async function ReaderSettings() {
     <main className="wrap py-8 space-y-8 max-w-2xl!">
       <h1 className="text-4xl">{words.settings.title}</h1>
       <KeepPhotosSwitch keepPhotos={keepPhotos} words={words.settings} />
-      <p><Link href={`/${language}/privacy`}>{words.settings.privacy}</Link></p>
+      <p className="flex flex-wrap gap-3">
+        <Link href={`/${language}/privacy`} className={SECONDARY_BUTTON}>{words.settings.privacy}</Link>
+        <Link href={`/${language}/terms`} className={SECONDARY_BUTTON}>{words.terms.title}</Link>
+      </p>
       <p className="md:hidden"><SignOutButton label={words.nav.signOut} language={language} look="plain" /></p>
       <section className="space-y-3 border-t border-(--line) pt-6">
         <p className="text-(--mute)">{words.settings.deleteEverythingHelp}</p>
@@ -33,3 +36,6 @@ async function ReaderSettings() {
     </main>
   );
 }
+
+/** A quiet outlined button, for links that matter but aren't the main action. */
+const SECONDARY_BUTTON = "inline-block rounded-(--radius) border border-(--slate) px-4 py-2 text-(--slate) no-underline hover:bg-(--mist)";

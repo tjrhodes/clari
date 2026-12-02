@@ -4,11 +4,11 @@
  */
 export const WAVE = {
   /** How long the wave takes to sweep the whole screen, on any screen size. */
-  seconds: 1.1,
+  seconds: 1.5,
   /** Fast start, gentle finish. */
   ease: "power2.out",
   /** How wide the soft band at the wave's edge is, in pixels. */
-  softEdgePixels: 40,
+  softEdgePixels: 160,
 } as const;
 
 /**

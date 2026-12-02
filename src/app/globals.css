@@ -50,10 +50,13 @@
   z-index: 50;
   overflow: hidden;
   pointer-events: none;
-  background: var(--paper);
+  /* See-through: only the copied page is covered, so the header and the
+     tab bar (which stay on screen) never blink out during the wave. */
+  background: transparent;
 }
 
 /* The copied page inside the ghost, placed where it was on screen. */
 .page-ghost > .page-ghost-copy {
   position: absolute;
+  background: var(--paper);
 }
