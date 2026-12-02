@@ -104,6 +104,20 @@ export const en = {
     cost: "Cost",
     time: "Time",
   },
+  terms: {
+    title: "Terms of use",
+    footerLink: "Terms",
+    sections: [
+      { heading: "What clari is", body: "clari is a personal portfolio project by Tom Rhodes. It uses Claude, an AI model, to explain letters from Italian public offices. It is free to use and offered as it is, with no guarantee that it will be available, complete or error-free." },
+      { heading: "Not legal or tax advice", body: "clari's explanations, dates, amounts and draft replies can be wrong or incomplete. They are not legal, tax or professional advice, and clari has no connection with any public office, CAF or patronato. Always check against the letter itself, and for anything important (a payment, an appeal, a deadline) talk to a CAF, patronato, commercialista or lawyer before you act." },
+      { heading: "What you upload", body: "Only upload your own letters, or letters you have the right to share. You remain responsible for what you upload. How clari handles it is explained on the privacy page." },
+      { heading: "Fair use", body: "Please don't use clari to upload anything unlawful, to overload it, or to try to reach other people's data. Accounts used that way may be removed." },
+      { heading: "Google Calendar", body: "Adding dates to Google Calendar is optional. clari only manages the events it creates for your letters, and you can remove its access at any time." },
+      { heading: "Liability", body: "As far as the law allows, Tom Rhodes is not liable for losses caused by relying on clari's explanations, for example a missed deadline or a payment made or not made. Nothing here limits rights you have by law as a consumer." },
+      { heading: "Changes and ending", body: "clari may change or stop at any time. You can stop using it and delete your account and everything in it from Settings whenever you like." },
+      { heading: "Law and contact", body: "These terms are governed by Italian law. Questions: contact Tom through tomrhodes.it." },
+    ],
+  },
   deadlines: {
     title: "Coming up",
     empty: "Nothing coming up from your open letters.",

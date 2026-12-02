@@ -106,6 +106,20 @@ export const it: typeof en = {
     cost: "Costo",
     time: "Tempo",
   },
+  terms: {
+    title: "Termini d'uso",
+    footerLink: "Termini",
+    sections: [
+      { heading: "Cos'è clari", body: "clari è un progetto personale di Tom Rhodes, parte del suo portfolio. Usa Claude, un modello di intelligenza artificiale, per spiegare le lettere degli uffici pubblici italiani. È gratuito e offerto così com'è, senza garanzia che sia sempre disponibile, completo o privo di errori." },
+      { heading: "Non è una consulenza legale o fiscale", body: "Le spiegazioni, le date, gli importi e le bozze di risposta di clari possono essere sbagliati o incompleti. Non sono una consulenza legale, fiscale o professionale, e clari non ha alcun legame con uffici pubblici, CAF o patronati. Controlla sempre la lettera stessa e, per tutto ciò che conta (un pagamento, un ricorso, una scadenza), rivolgiti a un CAF, un patronato, un commercialista o un avvocato prima di agire." },
+      { heading: "Ciò che carichi", body: "Carica solo lettere tue o che hai il diritto di condividere. Resti responsabile di ciò che carichi. Come clari lo tratta è spiegato nella pagina sulla privacy." },
+      { heading: "Uso corretto", body: "Non usare clari per caricare contenuti illeciti, per sovraccaricarlo o per cercare di accedere ai dati di altre persone. Gli account usati in questo modo possono essere rimossi." },
+      { heading: "Google Calendar", body: "Aggiungere date a Google Calendar è facoltativo. clari gestisce solo gli eventi che crea per le tue lettere, e puoi revocargli l'accesso in qualsiasi momento." },
+      { heading: "Responsabilità", body: "Nei limiti consentiti dalla legge, Tom Rhodes non è responsabile di danni causati dall'aver fatto affidamento sulle spiegazioni di clari, per esempio una scadenza mancata o un pagamento fatto o non fatto. Nulla qui limita i diritti che la legge ti riconosce come consumatore." },
+      { heading: "Modifiche e fine del servizio", body: "clari può cambiare o essere sospeso in qualsiasi momento. Puoi smettere di usarlo ed eliminare il tuo account e tutto ciò che contiene dalle Impostazioni quando vuoi." },
+      { heading: "Legge applicabile e contatti", body: "Questi termini sono regolati dalla legge italiana. Per domande, contatta Tom tramite tomrhodes.it." },
+    ],
+  },
   deadlines: {
     title: "In arrivo",
     empty: "Nessuna scadenza in arrivo dalle lettere aperte.",
