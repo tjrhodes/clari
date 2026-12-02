@@ -22,6 +22,8 @@ export type StoredLetter = {
   promptVersion: string;
   /** File names of the kept pages: only when the reader keeps photos. */
   pageFiles?: string[];
+  /** Google Calendar event ids, by date number, for dates the reader added there. */
+  googleEventIds?: Record<string, string>;
 };
 
 /** One Claude call, kept so cost and speed can be tracked. */
@@ -70,6 +72,11 @@ export async function markLetterDone(userId: string, letterId: string, done: boo
 /** Notes the file names of a letter's kept pages. */
 export async function notePageFiles(userId: string, letterId: string, pageFiles: string[]) {
   await letters().updateOne({ _id: new ObjectId(letterId), userId }, { $set: { pageFiles } });
+}
+
+/** Notes the Google Calendar event made for date number `index`. */
+export async function noteGoogleEvent(userId: string, letterId: string, index: number, eventId: string) {
+  await letters().updateOne({ _id: new ObjectId(letterId), userId }, { $set: { [`googleEventIds.${index}`]: eventId } });
 }
 
 /** Deletes one of the user's letters and the record of the Claude call that read it. */

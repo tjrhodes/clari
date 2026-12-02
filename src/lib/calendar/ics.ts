@@ -3,12 +3,8 @@
  * Calendar, Apple Calendar, Outlook and the rest.
  * The event lasts all day, with reminders a week and a day before.
  */
+import { REMIND_DAYS_BEFORE, type CalendarEvent } from "./calendar-event";
 
-/** What goes into one calendar event. */
-export type CalendarEvent = { uid: string; date: string; title: string; description: string; url: string };
-
-/** Days before the date when the calendar should remind the reader. */
-const REMIND_DAYS_BEFORE = [7, 1];
 
 /** The whole .ics file for one event. Lines end in CRLF, as the format requires. */
 export function icsFileFor(event: CalendarEvent): string {

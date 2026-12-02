@@ -29,14 +29,14 @@ export function useScan(language: Language, offlineMessage: string) {
   const openLetter = (letterId: string) => router.push(`/${language}/letters/${letterId}`);
   return {
     ...state,
-    addPages: (picked: FileList | null) => shrinkAndAdd(picked, change),
+    addPages: (picked: FileList | File[] | null) => shrinkAndAdd(picked, change),
     removePage: (index: number) => change((now) => ({ pages: withoutPage(now.pages, index) })),
     readTheLetter: () => sendForReading(state.pages, language, { change, openLetter, offlineMessage }),
   };
 }
 
 /** Shrinks newly picked photos and adds them after the pages already there. */
-async function shrinkAndAdd(picked: FileList | null, change: (how: Change) => void) {
+async function shrinkAndAdd(picked: FileList | File[] | null, change: (how: Change) => void) {
   if (!picked?.length) return;
   const shrunk = await Promise.all(Array.from(picked).map(shrinkPhotoForUpload));
   const added = shrunk.map((file) => ({ file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null }));

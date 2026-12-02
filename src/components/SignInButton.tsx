@@ -15,7 +15,7 @@ export function SignInButton({ label, language }: { label: string; language: str
   };
   return (
     <div className="space-y-2">
-      <button onClick={signIn} className="rounded-(--radius) bg-(--rock) px-5 py-3 text-white hover:bg-(--slate)">{label}</button>
+      <button onClick={signIn} className="rounded-(--radius) bg-(--lichen) px-6 py-3 font-medium text-(--rock) hover:bg-(--sun)">{label}</button>
       {problem && <p className="text-(--ember)">{problem}</p>}
     </div>
   );

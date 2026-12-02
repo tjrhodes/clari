@@ -8,6 +8,7 @@ import { Loading } from "@/components/Loading";
 import { userOrSendHome } from "@/lib/auth/signed-in-user";
 import { dictionary, pageLanguage } from "@/lib/i18n/dictionary";
 import { settingsOf } from "@/lib/settings/settings-store";
+import { SignOutButton } from "@/components/SignOutButton";
 import { DeleteEverythingButton, KeepPhotosSwitch } from "./SettingsControls";
 
 export default function SettingsPage() {
@@ -24,6 +25,7 @@ async function ReaderSettings() {
       <h1 className="text-4xl">{words.settings.title}</h1>
       <KeepPhotosSwitch keepPhotos={keepPhotos} words={words.settings} />
       <p><Link href={`/${language}/privacy`}>{words.settings.privacy}</Link></p>
+      <p className="md:hidden"><SignOutButton label={words.nav.signOut} language={language} look="plain" /></p>
       <section className="space-y-3 border-t border-(--line) pt-6">
         <p className="text-(--mute)">{words.settings.deleteEverythingHelp}</p>
         <DeleteEverythingButton language={language} words={words.settings} />

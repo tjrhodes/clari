@@ -23,7 +23,7 @@ async function SavedLetter({ params }: { params: Promise<{ id: string }> }) {
   if (!letter) notFound();
   return (
     <main className="wrap py-8 space-y-6 max-w-2xl!">
-      <ReadingView reading={letter.reading} words={words.reading} language={language} letterId={id} />
+      <ReadingView reading={letter.reading} words={words.reading} language={language} letterId={id} inGoogleCalendar={Object.keys(letter.googleEventIds ?? {}).map(Number)} />
       <KeptPages letterId={id} pageFiles={letter.pageFiles} title={words.letters.photos} />
       <p className="flex flex-wrap gap-4">
         <DoneButton letterId={id} done={letter.done} labels={words.letters} />

@@ -13,13 +13,13 @@ const PRIORITY_COLOURS = { low: "bg-(--stone)", medium: "bg-(--amber)", high: "b
 export function Badges({ reading, words }: { reading: DeepPartial<LetterReading>; words: Dictionary["reading"] }) {
   const badge = "inline-block rounded-full px-3 py-1 text-sm font-medium";
   return (
-    <p className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2">
       {reading.priority && <span className={`${badge} ${PRIORITY_COLOURS[reading.priority]}`}>{words.priority[reading.priority]}</span>}
       {reading.needsActionNow !== undefined && (
         <span className={`${badge} ${reading.needsActionNow ? "bg-(--rock) text-white" : "bg-(--mist)"}`}>
           {reading.needsActionNow ? words.actionNeeded : words.nothingToDo}
         </span>
       )}
-    </p>
+    </div>
   );
 }

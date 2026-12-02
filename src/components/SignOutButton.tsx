@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/auth-client";
 
-export function SignOutButton({ label, language }: { label: string; language: string }) {
+/** "header" is white on the dark bar; "plain" sits on a light page. */
+export function SignOutButton({ label, language, look = "header" }: { label: string; language: string; look?: "header" | "plain" }) {
   const router = useRouter();
   const signOut = async () => {
     await authClient.signOut();
     router.push(`/${language}`);
     router.refresh(); // so the header forgets the user
   };
-  return <button onClick={signOut} className="text-white hover:text-(--lichen)">{label}</button>;
+  const colours = look === "header" ? "text-white hover:text-(--lichen)" : "text-(--slate) underline hover:text-(--rust)";
+  return <button onClick={signOut} className={colours}>{label}</button>;
 }

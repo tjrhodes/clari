@@ -3,20 +3,23 @@
  * reading fill in. On a phone, "Take a photo" opens the rear camera.
  */
 "use client";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { fill, type Language } from "@/lib/i18n/languages";
 import { ReadingView } from "../reading/ReadingView";
+import { CameraView } from "./CameraView";
+import { cameraAvailable } from "./use-camera";
 import { useScan, type PickedPage } from "./use-scan";
 
-type ScanScreenProps = { language: Language; words: Dictionary["scan"]; readingWords: Dictionary["reading"] };
+type ScanScreenProps = { language: Language; words: Dictionary["scan"]; cameraWords: Dictionary["camera"]; readingWords: Dictionary["reading"] };
 
 /** Pick pages, read them, show the reading as it arrives. */
-export function ScanScreen({ language, words, readingWords }: ScanScreenProps) {
+export function ScanScreen({ language, words, cameraWords, readingWords }: ScanScreenProps) {
   const scan = useScan(language, words.offline);
   return (
     <main className="wrap py-8 space-y-6 max-w-2xl!">
       <h1 className="text-4xl">{words.title}</h1>
-      {!scan.isReading && <PagePicker words={words} onPicked={scan.addPages} />}
+      {!scan.isReading && <PagePicker words={words} cameraWords={cameraWords} onPicked={scan.addPages} />}
       <PageStrip pages={scan.pages} words={words} onRemove={scan.removePage} locked={scan.isReading} />
       <ReadButton words={words} isReading={scan.isReading} disabled={scan.pages.length === 0} onClick={scan.readTheLetter} />
       {scan.problem && <p className="text-(--ember)">{scan.problem}</p>}
@@ -25,24 +28,54 @@ export function ScanScreen({ language, words, readingWords }: ScanScreenProps) {
   );
 }
 
-/** "Take a photo" (straight to the camera) and "Choose photos or a PDF" (gallery or files). */
-function PagePicker({ words, onPicked }: { words: Dictionary["scan"]; onPicked: (picked: FileList | null) => void }) {
+/** "Take a photo" (the outlined camera) and "Choose photos or a PDF" (gallery or files). */
+function PagePicker({ words, cameraWords, onPicked }: { words: Dictionary["scan"]; cameraWords: Dictionary["camera"]; onPicked: (picked: FileList | File[] | null) => void }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <PickerButton label={words.takePhoto} accept="image/*" useCamera onPicked={onPicked} />
+      <TakePhotoButton label={words.takePhoto} cameraWords={cameraWords} onPicked={onPicked} />
       <PickerButton label={words.chooseFiles} accept="image/*,application/pdf" onPicked={onPicked} />
     </div>
   );
 }
 
-type PickerButtonProps = { label: string; accept: string; useCamera?: boolean; onPicked: (picked: FileList | null) => void };
+/**
+ * Opens clari's camera with the page outline. Where a live camera isn't
+ * possible (no HTTPS, permission refused), opens the phone's own camera instead.
+ */
+function TakePhotoButton({ label, cameraWords, onPicked }: { label: string; cameraWords: Dictionary["camera"]; onPicked: (picked: FileList | File[] | null) => void }) {
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
+  const phoneCamera = useRef<HTMLInputElement>(null);
+  const canUseCamera = useSyncExternalStore(neverChanges, cameraAvailable, () => false); // the server can't know: assume not
+  const fallBack = useCallback(() => { setCameraOpen(false); setUseFallback(true); phoneCamera.current?.click(); }, []);
+  if (useFallback || !canUseCamera) return <PickerButton label={label} accept="image/*" useCamera onPicked={onPicked} inputRef={phoneCamera} note={useFallback ? cameraWords.unavailable : undefined} />;
+  return (
+    <>
+      <button onClick={() => setCameraOpen(true)} className={PICKER_LOOK}>{label}</button>
+      {cameraOpen && <CameraView words={cameraWords} onPhoto={(photo) => onPicked([photo])} onClose={() => setCameraOpen(false)} onFailed={fallBack} />}
+      <input ref={phoneCamera} className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => onPicked(event.target.files)} />
+    </>
+  );
+}
+
+/** Whether a camera is available doesn't change while the page is open. */
+const neverChanges = () => () => {};
+
+/** The look shared by both picker buttons. */
+const PICKER_LOOK = "block w-full cursor-pointer rounded-(--radius) border-2 border-dashed border-(--slate) p-6 text-center hover:bg-(--mist)";
+
+type PickerButtonProps = {
+  label: string; accept: string; useCamera?: boolean; note?: string;
+  inputRef?: React.Ref<HTMLInputElement>; onPicked: (picked: FileList | File[] | null) => void;
+};
 
 /** A big tappable button around a hidden file input, cleared after each pick so the same file can be picked again. */
-function PickerButton({ label, accept, useCamera, onPicked }: PickerButtonProps) {
+function PickerButton({ label, accept, useCamera, note, inputRef, onPicked }: PickerButtonProps) {
   return (
-    <label className="block cursor-pointer rounded-(--radius) border-2 border-dashed border-(--slate) p-6 text-center hover:bg-(--mist)">
+    <label className={PICKER_LOOK}>
       {label}
-      <input className="sr-only" type="file" accept={accept} capture={useCamera ? "environment" : undefined} multiple
+      {note && <span className="mt-1 block text-sm text-(--mute)">{note}</span>}
+      <input ref={inputRef} className="sr-only" type="file" accept={accept} capture={useCamera ? "environment" : undefined} multiple
         onChange={(event) => { onPicked(event.target.files); event.target.value = ""; }} />
     </label>
   );

@@ -16,6 +16,8 @@ export type ReadingViewProps = {
   language: Language;
   /** Set once the letter is saved: dates then get "add to calendar" links. */
   letterId?: string;
+  /** Numbers of the dates already added to Google Calendar. */
+  inGoogleCalendar?: number[];
 };
 
 /** The whole reading, top to bottom, most important first. */
@@ -25,7 +27,7 @@ export function ReadingView(props: ReadingViewProps) {
     <article className="space-y-6">
       <ReadingTitle reading={reading} />
       <Badges reading={reading} words={words} />
-      {reading.summary && <p className="text-lg">{reading.summary}</p>}
+      {reading.summary && <p className="rounded-(--radius) border-l-4 border-(--lichen) bg-(--mist) p-4 text-lg">{reading.summary}</p>}
       <Section title={words.whatToDo} items={reading.actions} ordered />
       <KeyDates {...props} />
       <Amounts {...props} />

@@ -32,7 +32,7 @@ export default async function LanguageLayout({ children, params }: LayoutProps<"
     <html lang={lang} className="h-full">
       <body className="min-h-full flex flex-col">
         <Suspense fallback={<SiteHeaderPlaceholder />}><SiteHeader /></Suspense>
-        <div id="page-area" className="flex-1">{children}</div>
+        <div id="page-area" className="flex-1 pb-16 md:pb-0">{children}</div>
         <Suspense fallback={null}><SiteFooter /></Suspense>
         <Suspense fallback={null}><PageTransition /></Suspense>
       </body>
