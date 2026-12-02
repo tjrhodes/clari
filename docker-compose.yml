@@ -3,6 +3,8 @@
 #   Stop:   docker compose down          (data is kept in the clari-mongo volume)
 #   Wipe:   docker compose down -v
 # It only listens on 127.0.0.1, so nothing outside this computer can reach it.
+# Without the compose plugin, this does the same:
+#   docker run -d --name clari-mongo --restart unless-stopped -p 127.0.0.1:27017:27017 -v clari-mongo:/data/db mongo:8
 services:
   mongo:
     image: mongo:8
