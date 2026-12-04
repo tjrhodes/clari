@@ -54,7 +54,10 @@
 .page-ghost {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  /* Above the page, but below the tab bar (z-30) and the camera (z-40):
+     a long page's copy reaches the bottom of the screen, and on top it
+     would hide the tab bar until the wave passed. */
+  z-index: 20;
   overflow: hidden;
   pointer-events: none;
   /* See-through: only the copied page is covered, so the header and the
