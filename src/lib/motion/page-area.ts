@@ -14,6 +14,22 @@ export const PAGE_AREA_ATTRIBUTE = "data-page-area";
 /** Spread onto the element that holds the page: <div {...PAGE_AREA_MARK}>. */
 export const PAGE_AREA_MARK = { [PAGE_AREA_ATTRIBUTE]: "" };
 
+/**
+ * The other parts of the screen that change with the language: the header
+ * (which holds the phone tab bar) and the footer. Copied only for a
+ * language switch, when the whole screen changes.
+ */
+export const SCREEN_PART_ATTRIBUTE = "data-screen-part";
+
+/** Spread onto the header and footer: <header {...SCREEN_PART_MARK}>. */
+export const SCREEN_PART_MARK = { [SCREEN_PART_ATTRIBUTE]: "" };
+
+/** Every part of the screen that is showing (page area included), top to bottom. */
+export function screenPartsOnScreen(): HTMLElement[] {
+  const parts = document.querySelectorAll<HTMLElement>(`[${PAGE_AREA_ATTRIBUTE}], [${SCREEN_PART_ATTRIBUTE}]`);
+  return Array.from(parts).filter(isShowing);
+}
+
 /** The page area that is showing, or null if there isn't one. */
 export function pageAreaOnScreen(): HTMLElement | null {
   const pageAreas = document.querySelectorAll<HTMLElement>(`[${PAGE_AREA_ATTRIBUTE}]`);

@@ -5,11 +5,11 @@
  *  - An address with /en or /it remembers that language in the cookie.
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { FALLBACK_LANGUAGE, LANGUAGE_COOKIE, isLanguage, type Language } from "./lib/i18n/languages";
+import { FALLBACK_LANGUAGE, LANGUAGE_COOKIE, isLanguage, languageInPath, type Language } from "./lib/i18n/languages";
 
 /** Adds the language to the address, or remembers the one it has. */
 export function proxy(request: NextRequest) {
-  const firstPart = request.nextUrl.pathname.split("/")[1];
+  const firstPart = languageInPath(request.nextUrl.pathname);
   if (isLanguage(firstPart)) return rememberLanguage(firstPart, request);
   const address = request.nextUrl.clone();
   address.pathname = `/${preferredLanguage(request)}${request.nextUrl.pathname}`.replace(/\/$/, "");

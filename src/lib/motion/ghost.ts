@@ -6,30 +6,37 @@
  * Note: cloning copies the page's HTML, not what is drawn inside canvases.
  */
 import gsap from "gsap";
-import { PAGE_AREA_ATTRIBUTE, pageAreaOnScreen } from "./page-area";
+import { PAGE_AREA_ATTRIBUTE, SCREEN_PART_ATTRIBUTE, pageAreaOnScreen, screenPartsOnScreen } from "./page-area";
 import { WAVE } from "./wave-settings";
 
 export type Point = { x: number; y: number };
 export type Ghost = { element: HTMLElement; origin: Point };
 
-/** Copies the page as it looks right now into a fixed overlay. Null if motion is unwanted. */
-export function takeGhostOfPage(origin: Point): Ghost | null {
-  const pageArea = pageAreaOnScreen();
-  if (!pageArea || readerPrefersLessMotion()) return null;
+/**
+ * Copies the screen as it looks right now into a fixed overlay. Only the
+ * page normally: the header, footer and tab bar stay put and the wave
+ * passes under the tab bar. On a language switch everything changes, so
+ * everything is copied, and the ghost goes over the tab bar too.
+ * Null if motion is unwanted.
+ */
+export function takeGhostOfPage(origin: Point, wholeScreen: boolean): Ghost | null {
+  const parts = wholeScreen ? screenPartsOnScreen() : [pageAreaOnScreen()].filter((part) => part !== null);
+  if (parts.length === 0 || readerPrefersLessMotion()) return null;
   const element = document.createElement("div");
-  element.className = "page-ghost";
+  element.className = wholeScreen ? "page-ghost covers-everything" : "page-ghost";
   element.setAttribute("aria-hidden", "true"); // screen readers skip the copy
   element.inert = true; // nothing in the copy can be clicked or focused
-  element.append(copyOfPageWhereItSits(pageArea));
+  element.append(...parts.map(copyWhereItSits));
   document.body.append(element);
   return { element, origin };
 }
 
-/** Clones the page and places the clone exactly where the page is on screen. */
-function copyOfPageWhereItSits(pageArea: HTMLElement): HTMLElement {
-  const whereItSits = pageArea.getBoundingClientRect();
-  const copy = pageArea.cloneNode(true) as HTMLElement;
-  copy.removeAttribute(PAGE_AREA_ATTRIBUTE); // the copy must never be taken for the real page
+/** Clones a part of the screen and places the clone exactly where the part is. */
+function copyWhereItSits(part: HTMLElement): HTMLElement {
+  const whereItSits = part.getBoundingClientRect();
+  const copy = part.cloneNode(true) as HTMLElement;
+  copy.removeAttribute(PAGE_AREA_ATTRIBUTE); // a copy must never be taken for the real thing
+  copy.removeAttribute(SCREEN_PART_ATTRIBUTE);
   copy.classList.add("page-ghost-copy");
   copy.style.top = `${whereItSits.top}px`;
   copy.style.left = `${whereItSits.left}px`;

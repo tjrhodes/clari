@@ -68,7 +68,18 @@
 /* The copied page inside the ghost, placed where it was on screen. */
 .page-ghost > .page-ghost-copy {
   position: absolute;
-  background: var(--paper);
+  bottom: auto; /* placed by its top only, whatever its own classes say */
+}
+/* For a language switch: over everything, the tab bar included (still below the camera). */
+.page-ghost.covers-everything {
+  z-index: 35;
+}
+/* Copies are opaque, so the new page doesn't show through. In a layer, so a
+   copy with its own background (the dark header) keeps it. */
+@layer components {
+  .page-ghost-copy {
+    background: var(--paper);
+  }
 }
 
 /* Shown on the ghost while the next page is still loading:

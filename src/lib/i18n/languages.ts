@@ -18,6 +18,16 @@ export function isLanguage(text: string | undefined | null): text is Language {
   return LANGUAGES.includes(text as Language);
 }
 
+/** The first part of a path ("it" in "/it/letters"): where clari's URLs say the language. */
+export function languageInPath(path: string): string | undefined {
+  return path.split("/")[1];
+}
+
+/** True when going from one path to the other changes the language. */
+export function switchesLanguage(from: string, to: string): boolean {
+  return languageInPath(from) !== languageInPath(to);
+}
+
 /** The other language: what the language switch offers. */
 export function otherLanguage(language: Language): Language {
   return language === "en" ? "it" : "en";

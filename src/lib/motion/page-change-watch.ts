@@ -10,6 +10,7 @@
  * can start from the cursor too.
  * Once the new page is on screen, wave-on-arrival.ts takes the waiting ghost.
  */
+import { switchesLanguage } from "../i18n/languages";
 import { takeGhostOfPage, type Ghost, type Point } from "./ghost";
 import { WAIT_FOR_CONTENT_AT_MOST_MS } from "./wave-settings";
 
@@ -82,26 +83,30 @@ export function collectWaitingGhost(): Ghost | null {
 /** A click: if it will take us to another page, ghost the page, starting the wave at the click. */
 function ghostBeforeLinkIsFollowed(click: MouseEvent): void {
   const link = linkToAnotherPage(click);
-  if (link) leaveGhostWaiting(takeGhostOfPage(whereTheClickCameFrom(click, link)));
+  if (!link) return;
+  const wholeScreen = switchesLanguage(location.pathname, link.pathname);
+  leaveGhostWaiting(takeGhostOfPage(whereTheClickCameFrom(click, link), wholeScreen));
 }
 
 /** Back or forward, seen through the Navigation API: fires before Next.js redraws. */
 function ghostBeforeTraverse(event: Event): void {
   const navigation = event as Event & { navigationType: string; destination: { url: string } };
   const goingTo = new URL(navigation.destination.url).pathname;
-  if (navigation.navigationType === "traverse" && goingTo !== location.pathname) ghostFromTheCursor();
+  if (navigation.navigationType === "traverse" && goingTo !== location.pathname) {
+    ghostFromTheCursor(switchesLanguage(location.pathname, goingTo));
+  }
 }
 
 /** Back or forward in browsers without the Navigation API (the page hasn't been redrawn yet there). */
 function ghostBeforeHistoryMove(): void {
   if (waitingGhost || location.pathname === pathOnScreen) return; // already ghosted, or only the #hash changed
-  ghostFromTheCursor();
+  ghostFromTheCursor(switchesLanguage(pathOnScreen, location.pathname)); // the address has already changed here
 }
 
 /** Ghosts the page with the wave starting at the cursor (or the middle, if it's never been seen). */
-function ghostFromTheCursor(): void {
+function ghostFromTheCursor(wholeScreen: boolean): void {
   const middleOfScreen = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-  leaveGhostWaiting(takeGhostOfPage(lastPointer ?? middleOfScreen));
+  leaveGhostWaiting(takeGhostOfPage(lastPointer ?? middleOfScreen, wholeScreen));
 }
 
 /** The link clicked, if it is a plain click on a link to another page of this site. */

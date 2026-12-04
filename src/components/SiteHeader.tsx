@@ -7,6 +7,7 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/admin/is-admin";
 import { signedInUser } from "@/lib/auth/signed-in-user";
 import { dictionary, pageLanguage, type Dictionary } from "@/lib/i18n/dictionary";
+import { SCREEN_PART_MARK } from "@/lib/motion/page-area";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { SignOutButton } from "./SignOutButton";
 import { TabBar, type MainLink } from "./TabBar";
@@ -16,7 +17,7 @@ export async function SiteHeader() {
   const [language, words, user] = await Promise.all([pageLanguage(), dictionary(), signedInUser()]);
   const links = mainLinks(words.nav);
   return (
-    <header className="bg-(--rock) text-white">
+    <header {...SCREEN_PART_MARK} className="bg-(--rock) text-white">
       <nav className="wrap flex items-center gap-6 py-3">
         <Link href={`/${language}`} className="font-cond text-2xl text-(--lichen)! no-underline">clari</Link>
         {user && <WideScreenLinks language={language} links={links} />}
@@ -51,5 +52,5 @@ function WideScreenLinks({ language, links }: { language: string; links: MainLin
 
 /** What shows in the bar's place for the moment before the real one is ready. */
 export function SiteHeaderPlaceholder() {
-  return <header className="h-14 bg-(--rock)" />;
+  return <header {...SCREEN_PART_MARK} className="h-14 bg-(--rock)" />;
 }
