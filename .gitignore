@@ -50,3 +50,6 @@ next-env.d.ts
 /*KEY*
 /*key*.txt
 /*secret*
+
+# Office lock files (LibreOffice)
+.~lock.*
