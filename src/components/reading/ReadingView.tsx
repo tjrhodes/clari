@@ -20,22 +20,52 @@ export type ReadingViewProps = {
   inGoogleCalendar?: number[];
 };
 
-/** The whole reading, top to bottom, most important first. */
+/**
+ * The whole reading, most important first. On a phone it's one column:
+ * the summary, what to do (with dates and amounts), then the rest. On a
+ * big screen the explanation keeps to two thirds of the width, for lines
+ * that are comfortable to read, and what to do sits in a panel on the
+ * right.
+ */
 export function ReadingView(props: ReadingViewProps) {
   const { reading, words } = props;
   return (
     <article className="space-y-6">
       <ReadingTitle reading={reading} />
       <Badges reading={reading} words={words} />
-      {reading.summary && <p className="rounded-(--radius) border-l-4 border-(--lichen) bg-(--mist) p-4 text-lg">{reading.summary}</p>}
+      <div className="grid gap-6 md:grid-cols-[2fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-10">
+        {reading.summary && <p className="rounded-(--radius) border-l-4 border-(--lichen) bg-(--mist) p-4 text-lg">{reading.summary}</p>}
+        <WhatToDoPanel {...props} />
+        <TheRest reading={reading} words={words} />
+      </div>
+    </article>
+  );
+}
+
+/**
+ * What to do, the dates and the amounts: on a big screen, a panel on the
+ * right. (Not sticky: with many dates it can be taller than the screen.)
+ */
+function WhatToDoPanel(props: ReadingViewProps) {
+  const { reading, words } = props;
+  return (
+    <aside className="space-y-6 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start md:rounded-(--radius) md:border md:border-t-4 md:border-(--line) md:border-t-(--lichen) md:p-5">
       <Section title={words.whatToDo} items={reading.actions} ordered />
       <KeyDates {...props} />
       <Amounts {...props} />
+    </aside>
+  );
+}
+
+/** What happens if it's ignored, the draft reply, what couldn't be read, and the reminder that this isn't advice. */
+function TheRest({ reading, words }: Pick<ReadingViewProps, "reading" | "words">) {
+  return (
+    <div className="space-y-6 md:col-start-1">
       {reading.consequences && <Section title={words.ifIgnored} text={reading.consequences} />}
       {reading.draftReply && <DraftReply title={words.draftReply} text={reading.draftReply} />}
       <Section title={words.unreadable} items={reading.unreadable} />
       <p className="text-sm text-(--mute) border-t border-(--line) pt-4">{words.disclaimer}</p>
-    </article>
+    </div>
   );
 }
 

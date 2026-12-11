@@ -18,7 +18,7 @@ type ReviewPagesProps = {
 export function ReviewPages({ pages, words, isReading, onRemove, onAddPage, onRead }: ReviewPagesProps) {
   return (
     <div className="wrap space-y-6 py-6 md:py-8">
-      <ol className="-mx-(--gutter) flex snap-x snap-mandatory gap-4 overflow-x-auto px-(--gutter) pb-2 md:mx-0 md:flex-wrap md:px-0">
+      <ol className="-mx-(--gutter) flex snap-x snap-mandatory gap-4 overflow-x-auto px-(--gutter) [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
         {pages.map((page, index) => (
           <PageCard key={page.id} page={page} label={fill(words.page, { number: index + 1 })}
             removeLabel={fill(words.remove, { number: index + 1 })} onRemove={isReading ? undefined : () => onRemove(index)} />
@@ -30,8 +30,14 @@ export function ReviewPages({ pages, words, isReading, onRemove, onAddPage, onRe
   );
 }
 
-/** The size of a page on screen: most of a phone's width, A4-shaped. */
-const PAGE_SIZE = "w-[70vw] max-w-72 shrink-0 snap-center md:w-52";
+/**
+ * The size of a page on screen, A4-shaped. On a phone: as big as fits,
+ * both across (70% of the width) and down. The page's height is what's
+ * left of the screen after the header, title band, label, Read button,
+ * its note and the tab bar (about 24rem together), so the button stays
+ * above the fold. Width is height × 0.707 (A4's sides are 1 : 1.414).
+ */
+const PAGE_SIZE = "w-[clamp(7rem,min(70vw,calc((100dvh-24rem)*0.707)),18rem)] shrink-0 snap-center md:w-52";
 const A4 = "aspect-[1/1.414] rounded-lg";
 
 type PageCardProps = { page: PickedPage; label: string; removeLabel: string; onRemove?: () => void };
