@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/Loading";
 import { ScanScreen } from "@/components/scan/ScanScreen";
 import { SignInButton } from "@/components/SignInButton";
+import { Steps } from "@/components/Steps";
 import { signedInUser } from "@/lib/auth/signed-in-user";
 import { dictionary, pageLanguage, type Dictionary } from "@/lib/i18n/dictionary";
 
@@ -17,7 +18,7 @@ export default function HomePage() {
 /** Scan for readers who are signed in; welcome for everyone else. */
 async function ScanOrWelcome() {
   const [language, words, user] = await Promise.all([pageLanguage(), dictionary(), signedInUser()]);
-  if (user) return <ScanScreen language={language} words={words.scan} cameraWords={words.camera} readingWords={words.reading} />;
+  if (user) return <ScanScreen language={language} words={words} />;
   return <Welcome words={words.home} language={language} />;
 }
 
@@ -32,21 +33,8 @@ function Welcome({ words, language }: { words: Dictionary["home"]; language: str
           <SignInButton label={words.signIn} language={language} />
         </div>
       </section>
-      <section className="wrap max-w-3xl! grid gap-4 py-10 md:grid-cols-3">
-        {words.steps.map((step, number) => <Step key={step.title} number={number + 1} {...step} />)}
-      </section>
+      <section className="wrap max-w-3xl! py-10"><Steps steps={words.steps} /></section>
       <p className="wrap max-w-3xl! text-sm text-(--mute)">{words.privacy}</p>
     </main>
-  );
-}
-
-/** One of the three steps, numbered, with a lichen edge. */
-function Step({ number, title, text }: { number: number; title: string; text: string }) {
-  return (
-    <div className="rounded-(--radius) border-t-4 border-(--lichen) bg-(--mist) p-5">
-      <p className="font-cond text-sm text-(--mute)">{number}</p>
-      <h2 className="text-2xl">{title}</h2>
-      <p className="mt-1">{text}</p>
-    </div>
   );
 }

@@ -42,7 +42,9 @@
 
 /* Page width and side padding, as on the site. */
 @layer components {
-  .wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); }
+  /* The page's column, lined up with the header. width: 100% so it still
+     fills the line inside a flex column (auto margins would shrink it). */
+  .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); }
 }
 
 /*
@@ -107,6 +109,25 @@
   animation: ghost-spin 0.8s linear infinite;
 }
 @keyframes ghost-spin { to { transform: rotate(360deg); } }
+
+/* The camera's flash: the screen goes white for a moment as a photo is taken. */
+.camera-flash {
+  position: absolute;
+  inset: 0;
+  background: white;
+  pointer-events: none;
+  animation: camera-flash 0.35s ease-out forwards;
+}
+@keyframes camera-flash { from { opacity: 0.95; } to { opacity: 0; } }
+
+/* The page just taken drops into its place at the top. */
+.camera-page-drop { animation: camera-page-drop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+@keyframes camera-page-drop { from { opacity: 0; transform: translateY(40vh) scale(3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-flash { animation-duration: 0.15s; }
+  .camera-page-drop { animation: none; }
+}
 @keyframes ghost-waiting-in { from { opacity: 0; scale: 0.9; } }
 @media (prefers-reduced-motion: reduce) {
   .page-ghost-waiting, .page-ghost-waiting > .page-ghost-spinner { animation: none; }

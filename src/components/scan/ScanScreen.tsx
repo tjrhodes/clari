@@ -1,119 +1,73 @@
 /**
- * The scan screen: take photos (or pick a PDF), send them, and watch the
- * reading fill in. On a phone, "Take a photo" opens the rear camera.
+ * The scan screen, in two steps: choose pages (camera or files), then
+ * review them and read the letter, watching the reading fill in.
+ * Back on the review goes to the choice, keeping the pages; removing the
+ * last page goes back by itself.
  */
 "use client";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionary";
-import { fill, type Language } from "@/lib/i18n/languages";
+import type { Language } from "@/lib/i18n/languages";
 import { ReadingView } from "../reading/ReadingView";
-import { CameraView } from "./CameraView";
-import { cameraAvailable } from "./use-camera";
-import { useScan, type PickedPage } from "./use-scan";
+import { ChoosePages, type CameraHandlers, type OnPicked } from "./ChoosePages";
+import { ReviewPages } from "./ReviewPages";
+import { BackIcon } from "./scan-icons";
+import { useScan } from "./use-scan";
 
-type ScanScreenProps = { language: Language; words: Dictionary["scan"]; cameraWords: Dictionary["camera"]; readingWords: Dictionary["reading"] };
+type ScanScreenProps = { language: Language; words: Dictionary };
 
-/** Pick pages, read them, show the reading as it arrives. */
-export function ScanScreen({ language, words, cameraWords, readingWords }: ScanScreenProps) {
-  const scan = useScan(language, words.offline);
+/** On a phone, the screen's height less the header and tab bar, so the panels can fill it. */
+const FILLS_THE_PHONE_SCREEN = "min-h-[calc(100dvh-3.5rem-4rem)] md:min-h-0";
+
+export function ScanScreen({ language, words }: ScanScreenProps) {
+  const scan = useScan(language, words.scan.offline);
+  const { reviewing, choose, review, pickedFiles, camera } = useScanSteps(scan);
   return (
-    <main className="wrap py-8 space-y-6 max-w-2xl!">
-      <h1 className="text-4xl">{words.title}</h1>
-      {!scan.isReading && <PagePicker words={words} cameraWords={cameraWords} onPicked={scan.addPages} />}
-      <PageStrip pages={scan.pages} words={words} onRemove={scan.removePage} locked={scan.isReading} />
-      <ReadButton words={words} isReading={scan.isReading} disabled={scan.pages.length === 0} onClick={scan.readTheLetter} />
-      {scan.problem && <p className="text-(--ember)">{scan.problem}</p>}
-      {scan.reading && <ReadingView reading={scan.reading} words={readingWords} language={language} />}
+    <main className={`flex flex-col ${FILLS_THE_PHONE_SCREEN}`}>
+      <PageHead words={words.scan} onBack={reviewing && !scan.isReading ? choose : undefined} />
+      {reviewing
+        ? <ReviewPages pages={scan.pages} words={words.scan} isReading={scan.isReading} onRemove={scan.removePage} onAddPage={choose} onRead={scan.readTheLetter} />
+        : <ChoosePages words={words.scan} cameraWords={words.camera} steps={words.home.steps} pageCount={scan.pages.length} onPicked={pickedFiles} camera={camera} onBackToPages={review} />}
+      {scan.problem && <p className="wrap text-(--ember)">{scan.problem}</p>}
+      {scan.reading && <div className="wrap pb-10"><ReadingView reading={scan.reading} words={words.reading} language={language} /></div>}
     </main>
   );
 }
 
-/** "Take a photo" (the outlined camera) and "Choose photos or a PDF" (gallery or files). */
-function PagePicker({ words, cameraWords, onPicked }: { words: Dictionary["scan"]; cameraWords: Dictionary["camera"]; onPicked: (picked: FileList | File[] | null) => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <TakePhotoButton label={words.takePhoto} cameraWords={cameraWords} onPicked={onPicked} />
-      <PickerButton label={words.chooseFiles} accept="image/*,application/pdf" onPicked={onPicked} />
-    </div>
-  );
+/**
+ * Which step is showing. Picked files go straight to the review; the
+ * camera stays on the choice until it closes, so it can take page after
+ * page. With no pages left, the choice shows whatever the step says.
+ */
+function useScanSteps(scan: ReturnType<typeof useScan>) {
+  const [step, setStep] = useState<"choose" | "review">("choose");
+  const choose = () => setStep("choose");
+  const review = () => setStep("review");
+  const pickedFiles: OnPicked = (picked) => { if (picked?.length) review(); scan.addPages(picked); };
+  const camera: CameraHandlers = { onOpen: choose, onPhoto: (photo) => scan.addPages([photo]), onClose: review };
+  return { reviewing: step === "review" && scan.pages.length > 0, choose, review, pickedFiles, camera };
 }
 
 /**
- * Opens clari's camera with the page outline. Where a live camera isn't
- * possible (no HTTPS, permission refused), opens the phone's own camera instead.
+ * A pale band under the header with the title, lined up with the header's
+ * edges. While choosing it says what clari does; while reviewing it has
+ * the way back.
  */
-function TakePhotoButton({ label, cameraWords, onPicked }: { label: string; cameraWords: Dictionary["camera"]; onPicked: (picked: FileList | File[] | null) => void }) {
-  const [cameraOpen, setCameraOpen] = useState(false);
-  const [useFallback, setUseFallback] = useState(false);
-  const phoneCamera = useRef<HTMLInputElement>(null);
-  const canUseCamera = useSyncExternalStore(neverChanges, cameraAvailable, () => false); // the server can't know: assume not
-  const fallBack = useCallback(() => { setCameraOpen(false); setUseFallback(true); phoneCamera.current?.click(); }, []);
-  if (useFallback || !canUseCamera) return <PickerButton label={label} accept="image/*" useCamera onPicked={onPicked} inputRef={phoneCamera} note={useFallback ? cameraWords.unavailable : undefined} />;
+function PageHead({ words, onBack }: { words: Dictionary["scan"]; onBack?: () => void }) {
   return (
-    <>
-      <button onClick={() => setCameraOpen(true)} className={PICKER_LOOK}>{label}</button>
-      {cameraOpen && <CameraView words={cameraWords} onPhoto={(photo) => onPicked([photo])} onClose={() => setCameraOpen(false)} onFailed={fallBack} />}
-      <input ref={phoneCamera} className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => onPicked(event.target.files)} />
-    </>
-  );
-}
-
-/** Whether a camera is available doesn't change while the page is open. */
-const neverChanges = () => () => {};
-
-/** The look shared by both picker buttons. */
-const PICKER_LOOK = "block w-full cursor-pointer rounded-(--radius) border-2 border-dashed border-(--slate) p-6 text-center hover:bg-(--mist)";
-
-type PickerButtonProps = {
-  label: string; accept: string; useCamera?: boolean; note?: string;
-  inputRef?: React.Ref<HTMLInputElement>; onPicked: (picked: FileList | File[] | null) => void;
-};
-
-/** A big tappable button around a hidden file input, cleared after each pick so the same file can be picked again. */
-function PickerButton({ label, accept, useCamera, note, inputRef, onPicked }: PickerButtonProps) {
-  return (
-    <label className={PICKER_LOOK}>
-      {label}
-      {note && <span className="mt-1 block text-sm text-(--mute)">{note}</span>}
-      <input ref={inputRef} className="sr-only" type="file" accept={accept} capture={useCamera ? "environment" : undefined} multiple
-        onChange={(event) => { onPicked(event.target.files); event.target.value = ""; }} />
-    </label>
-  );
-}
-
-type PageStripProps = { pages: PickedPage[]; words: Dictionary["scan"]; onRemove: (index: number) => void; locked: boolean };
-
-/** The pages picked so far, in order, each removable until reading starts. */
-function PageStrip({ pages, words, onRemove, locked }: PageStripProps) {
-  if (pages.length === 0) return null;
-  return (
-    <ol className="flex gap-3 overflow-x-auto">
-      {pages.map((page, index) => (
-        <li key={index} className="shrink-0 w-24 space-y-1 text-center text-sm">
-          <PagePreview page={page} label={fill(words.page, { number: index + 1 })} />
-          {!locked && <button className="underline" onClick={() => onRemove(index)}>{fill(words.remove, { number: index + 1 })}</button>}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** A photo's thumbnail, or a plain "PDF" tile. */
-function PagePreview({ page, label }: { page: PickedPage; label: string }) {
-  if (!page.preview) return <div className="grid h-32 place-items-center rounded border border-(--line)">PDF</div>;
-  // A local blob preview: next/image has nothing to optimise here.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={page.preview} alt={label} className="h-32 w-24 rounded border border-(--line) object-cover" />;
-}
-
-type ReadButtonProps = { words: Dictionary["scan"]; isReading: boolean; disabled: boolean; onClick: () => void };
-
-/** Sends the pages; says "Reading…" while Claude reads. */
-function ReadButton({ words, isReading, disabled, onClick }: ReadButtonProps) {
-  return (
-    <button onClick={onClick} disabled={disabled || isReading}
-      className="rounded-(--radius) bg-(--rock) px-5 py-3 text-white hover:bg-(--slate) disabled:opacity-40">
-      {isReading ? words.reading : words.read}
-    </button>
+    <div className="border-b border-(--line) bg-(--mist)">
+      <div className="wrap flex items-center gap-3 py-5 md:py-8">
+        {onBack && (
+          <button onClick={onBack} aria-label={words.back} title={words.back}
+            className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full text-(--rock) hover:bg-(--stone)/50">
+            <BackIcon className="size-7" />
+          </button>
+        )}
+        <div className="space-y-2">
+          <h1 className="text-3xl md:text-5xl">{words.title}</h1>
+          {!onBack && <p className="hidden max-w-2xl text-lg text-(--mute) md:block">{words.intro}</p>}
+        </div>
+      </div>
+    </div>
   );
 }

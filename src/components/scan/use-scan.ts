@@ -13,8 +13,8 @@ import { followEvents, readingSoFar } from "@/lib/letters/follow-reading";
 import type { ReadingEvent } from "@/lib/letters/reading-events";
 import type { DeepPartial } from "@/lib/util/deep-partial";
 
-/** One page picked: the shrunk file and, for photos, a preview. */
-export type PickedPage = { file: File; preview: string | null };
+/** One page picked: an id (for lists), the shrunk file and, for photos, a preview. */
+export type PickedPage = { id: string; file: File; preview: string | null };
 
 type ScanState = { pages: PickedPage[]; isReading: boolean; reading: DeepPartial<LetterReading> | null; problem: string | null };
 type Change = (now: ScanState) => Partial<ScanState>;
@@ -39,9 +39,13 @@ export function useScan(language: Language, offlineMessage: string) {
 async function shrinkAndAdd(picked: FileList | File[] | null, change: (how: Change) => void) {
   if (!picked?.length) return;
   const shrunk = await Promise.all(Array.from(picked).map(shrinkPhotoForUpload));
-  const added = shrunk.map((file) => ({ file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null }));
+  const added = shrunk.map((file) => ({ id: nextPageId(), file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null }));
   change((now) => ({ pages: [...now.pages, ...added], problem: null }));
 }
+
+/** A new id for each page picked (crypto.randomUUID needs HTTPS, which a phone testing over the LAN doesn't have). */
+let pagesPicked = 0;
+const nextPageId = () => `page-${++pagesPicked}`;
 
 /** The pages without the one at `index`, whose preview is freed. */
 function withoutPage(pages: PickedPage[], index: number): PickedPage[] {
