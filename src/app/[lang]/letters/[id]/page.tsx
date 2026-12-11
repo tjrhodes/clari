@@ -1,13 +1,16 @@
 /**
- * One saved letter: its reading, calendar files for its dates, and the
- * "dealt with" switch.
+ * One saved letter: who sent it in the title band, its reading, calendar
+ * files for its dates, and the "dealt with" and "delete" buttons.
  */
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/Loading";
+import { BackLink, PageHead } from "@/components/PageHead";
+import { Badges } from "@/components/reading/Badges";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { userOrSendHome } from "@/lib/auth/signed-in-user";
-import { dictionary, pageLanguage } from "@/lib/i18n/dictionary";
+import { dictionary, pageLanguage, type Dictionary } from "@/lib/i18n/dictionary";
+import type { Language } from "@/lib/i18n/languages";
 import { letterOf } from "@/lib/letters/letters-store";
 import { readingIn } from "@/lib/letters/reading-in-language";
 import { DeleteLetterButton, DoneButton } from "./DoneButton";
@@ -24,14 +27,32 @@ async function SavedLetter({ params }: { params: Promise<{ id: string }> }) {
   if (!letter) notFound();
   const reading = await readingIn(letter, language);
   return (
-    <main className="wrap py-8 space-y-6">
-      <ReadingView reading={reading} words={words.reading} language={language} letterId={id} inGoogleCalendar={Object.keys(letter.googleEventIds ?? {}).map(Number)} />
-      <KeptPages letterId={id} pageFiles={letter.pageFiles} title={words.letters.photos} />
-      <p className="flex flex-wrap gap-4">
-        <DoneButton letterId={id} done={letter.done} labels={words.letters} />
-        <DeleteLetterButton letterId={id} language={language} labels={{ ...words.letters, cancel: words.settings.cancel }} />
-      </p>
+    <main>
+      <PageHead title={reading.sender} intro={reading.letterType} back={<BackLink href={`/${language}/letters`} label={words.letters.back} />}>
+        <Badges reading={reading} words={words.reading} />
+      </PageHead>
+      <div className="wrap space-y-8 py-6 md:py-8">
+        <ReadingView reading={reading} words={words.reading} language={language} letterId={id} titled={false}
+          inGoogleCalendar={Object.keys(letter.googleEventIds ?? {}).map(Number)}
+          panelExtra={<LetterButtons letterId={id} done={letter.done} language={language} words={words} />} />
+        <KeptPages letterId={id} pageFiles={letter.pageFiles} title={words.letters.photos} />
+      </div>
     </main>
+  );
+}
+
+type LetterButtonsProps = { letterId: string; done: boolean; language: Language; words: Dictionary };
+
+/** "Dealt with" and "delete": under the what-to-do panel on a big screen, at the end on a phone. */
+function LetterButtons({ letterId, done, language, words }: LetterButtonsProps) {
+  return (
+    <section className="space-y-3 border-t border-(--line) pt-5 md:border-0 md:pt-0">
+      <h2 className="text-xl">{words.letters.actions}</h2>
+      <p className="flex flex-wrap gap-3">
+        <DoneButton letterId={letterId} done={done} labels={words.letters} />
+        <DeleteLetterButton letterId={letterId} language={language} labels={{ ...words.letters, cancel: words.settings.cancel }} />
+      </p>
+    </section>
   );
 }
 

@@ -6,7 +6,7 @@
 "use client";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { fill } from "@/lib/i18n/languages";
-import { CrossIcon, PageIcon, PlusIcon } from "./scan-icons";
+import { CrossIcon, PageIcon, PlusIcon } from "../icons";
 import type { PickedPage } from "./use-scan";
 
 type ReviewPagesProps = {

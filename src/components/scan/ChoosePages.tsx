@@ -10,7 +10,7 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import { fill } from "@/lib/i18n/languages";
 import { Steps } from "../Steps";
 import { CameraView } from "./CameraView";
-import { CameraIcon, PageIcon } from "./scan-icons";
+import { CameraIcon, PageIcon } from "../icons";
 import { cameraAvailable } from "./use-camera";
 
 export type OnPicked = (picked: FileList | File[] | null) => void;

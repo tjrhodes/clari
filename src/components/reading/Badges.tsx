@@ -16,7 +16,7 @@ export function Badges({ reading, words }: { reading: DeepPartial<LetterReading>
     <div className="flex flex-wrap gap-2">
       {reading.priority && <span className={`${badge} ${PRIORITY_COLOURS[reading.priority]}`}>{words.priority[reading.priority]}</span>}
       {reading.needsActionNow !== undefined && (
-        <span className={`${badge} ${reading.needsActionNow ? "bg-(--rock) text-white" : "bg-(--mist)"}`}>
+        <span className={`${badge} ${reading.needsActionNow ? "bg-(--rock) text-white" : "border border-(--slate)/40"}`}>
           {reading.needsActionNow ? words.actionNeeded : words.nothingToDo}
         </span>
       )}

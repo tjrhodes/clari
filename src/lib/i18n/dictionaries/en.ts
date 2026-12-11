@@ -66,7 +66,10 @@ export const en = {
   },
   letters: {
     title: "Your letters",
+    intro: "Every letter you've scanned, newest first. Open one to see what it says and what to do.",
     empty: "No letters yet. Scan your first one.",
+    back: "Back to your letters",
+    actions: "This letter",
     markDone: "Mark as dealt with",
     markNotDone: "Mark as not dealt with",
     done: "Dealt with",
@@ -76,6 +79,9 @@ export const en = {
   },
   settings: {
     title: "Settings",
+    photosHeading: "Photos",
+    dataHeading: "Your data",
+    accountHeading: "Account",
     keepPhotos: "Keep the photos of my letters",
     keepPhotosHelp: "Off: clari keeps only what it read from each letter, and the photos are gone as soon as it's read. On: the photos are kept too, so you can look at them again. Only you can see them.",
     deleteEverything: "Delete my account and everything in it",
@@ -129,6 +135,7 @@ export const en = {
   },
   deadlines: {
     title: "Coming up",
+    intro: "The dates ahead in letters you haven't marked as dealt with, soonest first.",
     empty: "Nothing coming up from your open letters.",
   },
 };

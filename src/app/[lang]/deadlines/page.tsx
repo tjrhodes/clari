@@ -5,9 +5,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/Loading";
+import { PageHead } from "@/components/PageHead";
 import { userOrSendHome } from "@/lib/auth/signed-in-user";
 import { dictionary, pageLanguage, type Dictionary } from "@/lib/i18n/dictionary";
-import { howFarAway, longDate } from "@/lib/i18n/formatting";
+import { calendarTile, howFarAway, longDate } from "@/lib/i18n/formatting";
 import type { Language } from "@/lib/i18n/languages";
 import { todayInItaly } from "@/lib/letter/today";
 import { datesAheadIn, type DateAhead } from "@/lib/letters/dates-ahead";
@@ -26,26 +27,44 @@ async function DatesAhead() {
   const withReadings = await Promise.all(open.map(async (letter) => ({ letter, reading: await readingIn(letter, language) })));
   const dates = datesAheadIn(withReadings, todayInItaly());
   return (
-    <main className="wrap py-8 space-y-6 max-w-2xl!">
-      <h1 className="text-4xl">{words.deadlines.title}</h1>
-      {dates.length === 0 && <p>{words.deadlines.empty}</p>}
-      <ul className="space-y-4">{dates.map((keyDate) => <DateRow key={`${keyDate.letterId}-${keyDate.dateIndex}`} keyDate={keyDate} language={language} words={words.reading} />)}</ul>
+    <main>
+      <PageHead title={words.deadlines.title} intro={words.deadlines.intro} />
+      <div className="wrap py-6 md:py-8">
+        {dates.length === 0 && <p className="text-lg">{words.deadlines.empty}</p>}
+        <ul className="grid gap-4 md:grid-cols-2">
+          {dates.map((keyDate) => <DateCard key={`${keyDate.letterId}-${keyDate.dateIndex}`} keyDate={keyDate} language={language} words={words.reading} />)}
+        </ul>
+      </div>
     </main>
   );
 }
 
-type DateRowProps = { keyDate: DateAhead; language: Language; words: Dictionary["reading"] };
+type DateCardProps = { keyDate: DateAhead; language: Language; words: Dictionary["reading"] };
 
-/** The date, how far away, what it's for, which letter, and a calendar file. */
-function DateRow({ keyDate, language, words }: DateRowProps) {
+/** A calendar tile with the day, then what it's for, how far away, which letter, and a calendar file. */
+function DateCard({ keyDate, language, words }: DateCardProps) {
   return (
-    <li className="border-l-4 border-(--lichen) pl-3">
-      <p><strong>{longDate(keyDate.date, language)}</strong> · {words.dateKinds[keyDate.kind]} · {howFarAway(keyDate.date, words.when)}</p>
-      <p>{keyDate.label}</p>
-      <p className="text-sm space-x-4">
-        <Link href={`/${language}/letters/${keyDate.letterId}`}>{keyDate.sender}</Link>
-        <a href={`/api/letters/${keyDate.letterId}/dates/${keyDate.dateIndex}`}>{words.addToCalendar}</a>
-      </p>
+    <li className="flex gap-4 rounded-lg bg-(--mist) p-4">
+      <CalendarTile date={keyDate.date} language={language} />
+      <div className="min-w-0 space-y-1">
+        <p className="text-lg font-medium">{keyDate.label}</p>
+        <p className="text-sm text-(--mute)">{words.dateKinds[keyDate.kind]} · {howFarAway(keyDate.date, words.when)} · {longDate(keyDate.date, language)}</p>
+        <p className="flex flex-wrap gap-x-4 text-sm">
+          <Link href={`/${language}/letters/${keyDate.letterId}`}>{keyDate.sender}</Link>
+          <a href={`/api/letters/${keyDate.letterId}/dates/${keyDate.dateIndex}`}>{words.addToCalendar}</a>
+        </p>
+      </div>
     </li>
+  );
+}
+
+/** A small white page-a-day calendar: the month on a lichen strip, the day big below. */
+function CalendarTile({ date, language }: { date: string; language: Language }) {
+  const { day, month } = calendarTile(date, language);
+  return (
+    <div className="w-16 shrink-0 self-start overflow-hidden rounded-md bg-white text-center shadow-sm">
+      <p className="bg-(--lichen) py-0.5 font-cond text-sm text-(--rock) uppercase">{month}</p>
+      <p className="py-1 font-cond text-3xl text-(--ink)">{day}</p>
+    </div>
   );
 }

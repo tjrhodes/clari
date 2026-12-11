@@ -6,6 +6,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/Loading";
+import { PageHead } from "@/components/PageHead";
 import { isAdmin } from "@/lib/admin/is-admin";
 import { overallUsage, recentReadings, usageByPromptVersion, type UsageTotals } from "@/lib/admin/usage-report";
 import { userOrSendHome } from "@/lib/auth/signed-in-user";
@@ -22,11 +23,13 @@ async function UsageNumbers() {
   if (!isAdmin(user.email)) notFound();
   const [overall, byVersion, recent] = await Promise.all([overallUsage(), usageByPromptVersion(), recentReadings()]);
   return (
-    <main className="wrap py-8 space-y-8">
-      <h1 className="text-4xl">{words.admin.title}</h1>
-      <Totals totals={overall} words={words.admin} />
-      <VersionTable rows={byVersion} words={words.admin} />
-      <RecentTable rows={recent} words={words.admin} />
+    <main>
+      <PageHead title={words.admin.title} />
+      <div className="wrap space-y-8 py-6 md:py-8">
+        <Totals totals={overall} words={words.admin} />
+        <VersionTable rows={byVersion} words={words.admin} />
+        <RecentTable rows={recent} words={words.admin} />
+      </div>
     </main>
   );
 }

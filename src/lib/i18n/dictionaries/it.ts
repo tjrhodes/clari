@@ -68,7 +68,10 @@ export const it: typeof en = {
   },
   letters: {
     title: "Le tue lettere",
+    intro: "Tutte le lettere che hai scansionato, dalla più recente. Aprine una per vedere cosa dice e cosa fare.",
     empty: "Nessuna lettera per ora. Scansiona la prima.",
+    back: "Torna alle tue lettere",
+    actions: "Questa lettera",
     markDone: "Segna come gestita",
     markNotDone: "Segna come da gestire",
     done: "Gestita",
@@ -78,6 +81,9 @@ export const it: typeof en = {
   },
   settings: {
     title: "Impostazioni",
+    photosHeading: "Foto",
+    dataHeading: "I tuoi dati",
+    accountHeading: "Account",
     keepPhotos: "Conserva le foto delle mie lettere",
     keepPhotosHelp: "Spento: clari conserva solo ciò che ha letto in ogni lettera, e le foto spariscono appena lette. Acceso: conserva anche le foto, così puoi rivederle. Solo tu puoi vederle.",
     deleteEverything: "Elimina il mio account e tutto ciò che contiene",
@@ -131,6 +137,7 @@ export const it: typeof en = {
   },
   deadlines: {
     title: "In arrivo",
+    intro: "Le prossime date delle lettere che non hai segnato come gestite, dalla più vicina.",
     empty: "Nessuna scadenza in arrivo dalle lettere aperte.",
   },
 };

@@ -18,6 +18,10 @@ export type ReadingViewProps = {
   letterId?: string;
   /** Numbers of the dates already added to Google Calendar. */
   inGoogleCalendar?: number[];
+  /** False when the page's title band already shows the sender, kind of letter and labels. */
+  titled?: boolean;
+  /** On a saved letter, "dealt with" and "delete": under the panel on a big screen, last on a phone. */
+  panelExtra?: React.ReactNode;
 };
 
 /**
@@ -28,19 +32,23 @@ export type ReadingViewProps = {
  * right.
  */
 export function ReadingView(props: ReadingViewProps) {
-  const { reading, words } = props;
+  const { reading, words, titled = true } = props;
   return (
     <article className="space-y-6">
-      <ReadingTitle reading={reading} />
-      <Badges reading={reading} words={words} />
+      {titled && <ReadingTitle reading={reading} />}
+      {titled && <Badges reading={reading} words={words} />}
       <div className="grid gap-6 md:grid-cols-[2fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-10">
         {reading.summary && <p className="rounded-(--radius) border-l-4 border-(--lichen) bg-(--mist) p-4 text-lg">{reading.summary}</p>}
         <WhatToDoPanel {...props} />
         <TheRest reading={reading} words={words} />
+        {props.panelExtra && <div className={`${PANEL_LOOK} md:col-start-2`}>{props.panelExtra}</div>}
       </div>
     </article>
   );
 }
+
+/** On a big screen: a light filled panel with a lichen top edge. On a phone, plain (it's one column anyway). */
+const PANEL_LOOK = "md:rounded-lg md:border-t-4 md:border-(--lichen) md:bg-(--mist) md:p-5";
 
 /**
  * What to do, the dates and the amounts: on a big screen, a panel on the
@@ -49,7 +57,7 @@ export function ReadingView(props: ReadingViewProps) {
 function WhatToDoPanel(props: ReadingViewProps) {
   const { reading, words } = props;
   return (
-    <aside className="space-y-6 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start md:rounded-(--radius) md:border md:border-t-4 md:border-(--line) md:border-t-(--lichen) md:p-5">
+    <aside className={`space-y-6 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start ${PANEL_LOOK}`}>
       <Section title={words.whatToDo} items={reading.actions} ordered />
       <KeyDates {...props} />
       <Amounts {...props} />

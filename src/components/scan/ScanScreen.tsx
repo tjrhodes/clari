@@ -11,7 +11,8 @@ import type { Language } from "@/lib/i18n/languages";
 import { ReadingView } from "../reading/ReadingView";
 import { ChoosePages, type CameraHandlers, type OnPicked } from "./ChoosePages";
 import { ReviewPages } from "./ReviewPages";
-import { BackIcon } from "./scan-icons";
+import { BackIcon } from "../icons";
+import { BACK_LOOK, PageHead } from "../PageHead";
 import { useScan } from "./use-scan";
 
 type ScanScreenProps = { language: Language; words: Dictionary };
@@ -24,7 +25,8 @@ export function ScanScreen({ language, words }: ScanScreenProps) {
   const { reviewing, choose, review, pickedFiles, camera } = useScanSteps(scan);
   return (
     <main className={`flex flex-col ${FILLS_THE_PHONE_SCREEN}`}>
-      <PageHead words={words.scan} onBack={reviewing && !scan.isReading ? choose : undefined} />
+      <PageHead title={words.scan.title} intro={reviewing ? undefined : words.scan.intro} introOnPhones={false}
+        back={reviewing && !scan.isReading && <BackButton label={words.scan.back} onClick={choose} />} />
       {reviewing
         ? <ReviewPages pages={scan.pages} words={words.scan} isReading={scan.isReading} onRemove={scan.removePage} onAddPage={choose} onRead={scan.readTheLetter} />
         : <ChoosePages words={words.scan} cameraWords={words.camera} steps={words.home.steps} pageCount={scan.pages.length} onPicked={pickedFiles} camera={camera} onBackToPages={review} />}
@@ -48,26 +50,7 @@ function useScanSteps(scan: ReturnType<typeof useScan>) {
   return { reviewing: step === "review" && scan.pages.length > 0, choose, review, pickedFiles, camera };
 }
 
-/**
- * A pale band under the header with the title, lined up with the header's
- * edges. While choosing it says what clari does; while reviewing it has
- * the way back.
- */
-function PageHead({ words, onBack }: { words: Dictionary["scan"]; onBack?: () => void }) {
-  return (
-    <div className="border-b border-(--line) bg-(--mist)">
-      <div className="wrap flex items-center gap-3 py-5 md:py-8">
-        {onBack && (
-          <button onClick={onBack} aria-label={words.back} title={words.back}
-            className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full text-(--rock) hover:bg-(--stone)/50">
-            <BackIcon className="size-7" />
-          </button>
-        )}
-        <div className="space-y-2">
-          <h1 className="text-3xl md:text-5xl">{words.title}</h1>
-          {!onBack && <p className="hidden max-w-2xl text-lg text-(--mute) md:block">{words.intro}</p>}
-        </div>
-      </div>
-    </div>
-  );
+/** The back arrow on the review: returns to the panels, keeping the pages. */
+function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return <button onClick={onClick} aria-label={label} title={label} className={BACK_LOOK}><BackIcon className="size-7" /></button>;
 }

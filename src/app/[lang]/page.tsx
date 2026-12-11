@@ -27,14 +27,14 @@ function Welcome({ words, language }: { words: Dictionary["home"]; language: str
   return (
     <main>
       <section className="bg-(--rock) text-white">
-        <div className="wrap max-w-3xl! space-y-6 py-14">
-          <h1 className="text-5xl text-white md:text-6xl">{words.title}</h1>
-          <p className="text-lg text-white/85">{words.intro}</p>
+        <div className="wrap space-y-6 py-14">
+          <h1 className="max-w-3xl text-5xl text-white md:text-6xl">{words.title}</h1>
+          <p className="max-w-2xl text-lg text-white/85">{words.intro}</p>
           <SignInButton label={words.signIn} language={language} />
         </div>
       </section>
-      <section className="wrap max-w-3xl! py-10"><Steps steps={words.steps} /></section>
-      <p className="wrap max-w-3xl! text-sm text-(--mute)">{words.privacy}</p>
+      <section className="wrap py-10"><Steps steps={words.steps} /></section>
+      <p className="wrap text-sm text-(--mute)">{words.privacy}</p>
     </main>
   );
 }

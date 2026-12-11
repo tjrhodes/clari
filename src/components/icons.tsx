@@ -1,6 +1,6 @@
 /**
- * The scan screen's icons: simple line drawings that take the text colour,
- * so one icon works on the dark panel and on the light one.
+ * clari's icons: simple line drawings that take the text colour, so one
+ * icon works on a dark panel and on a light one.
  */
 
 type IconProps = { className?: string };
