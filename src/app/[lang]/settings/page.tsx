@@ -28,8 +28,8 @@ async function ReaderSettings() {
         <Card title={words.settings.photosHeading}><KeepPhotosSwitch keepPhotos={keepPhotos} words={words.settings} /></Card>
         <Card title={words.settings.dataHeading}>
           <p className="flex flex-wrap gap-3">
-            <Link href={`/${language}/privacy`} className={SECONDARY_BUTTON}>{words.settings.privacy}</Link>
-            <Link href={`/${language}/terms`} className={SECONDARY_BUTTON}>{words.terms.title}</Link>
+            <Link href={`/${language}/privacy`} className="button-solid">{words.settings.privacy}</Link>
+            <Link href={`/${language}/terms`} className="button-solid">{words.terms.title}</Link>
           </p>
         </Card>
         <Card title={words.settings.accountHeading} wide>
@@ -42,15 +42,12 @@ async function ReaderSettings() {
   );
 }
 
-/** A light card with a heading; `wide` spans both columns on a big screen. */
+/** An outlined card with a heading; `wide` spans both columns on a big screen. */
 function Card({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <section className={`space-y-4 rounded-lg bg-(--mist) p-5 md:p-6 ${wide ? "md:col-span-2" : ""}`}>
+    <section className={`panel space-y-4 p-5 md:p-6 ${wide ? "md:col-span-2" : ""}`}>
       <h2 className="text-2xl">{title}</h2>
       {children}
     </section>
   );
 }
-
-/** A quiet outlined button, for links that matter but aren't the main action. */
-const SECONDARY_BUTTON = "inline-block rounded-(--radius) border border-(--slate) px-4 py-2 text-(--slate) no-underline hover:bg-(--mist)";

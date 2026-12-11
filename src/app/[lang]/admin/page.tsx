@@ -37,7 +37,7 @@ async function UsageNumbers() {
 /** Four big numbers across every reading. */
 function Totals({ totals, words }: { totals: UsageTotals; words: Dictionary["admin"] }) {
   const figure = (label: string, value: string) => (
-    <div className="rounded-(--radius) bg-(--mist) p-4"><p className="text-sm text-(--mute)">{label}</p><p className="font-cond text-3xl">{value}</p></div>
+    <div className="panel p-4"><p className="text-sm text-(--mute)">{label}</p><p className="font-cond text-3xl">{value}</p></div>
   );
   return (
     <section className="grid grid-cols-2 gap-4 md:grid-cols-4">

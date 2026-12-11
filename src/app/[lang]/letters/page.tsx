@@ -39,7 +39,7 @@ function NoLettersYet({ language, words }: { language: Language; words: Dictiona
   return (
     <div className="space-y-4">
       <p className="text-lg">{words.letters.empty}</p>
-      <Link href={`/${language}`} className="inline-block rounded-(--radius) bg-(--rock) px-6 py-3 text-white! no-underline hover:bg-(--slate)">{words.scan.title}</Link>
+      <Link href={`/${language}`} className="button-solid">{words.scan.title}</Link>
     </div>
   );
 }
@@ -55,7 +55,7 @@ function LetterCard({ letter, language, words }: LetterCardProps) {
   return (
     <li className={letter.done ? "opacity-60" : ""}>
       <Link href={`/${language}/letters/${letter._id.toHexString()}`}
-        className={`block h-full space-y-1 rounded-lg border-l-4 bg-(--mist) p-5 no-underline transition hover:-translate-y-0.5 hover:shadow-md ${PRIORITY_EDGES[reading.priority]}`}>
+        className={`panel block h-full space-y-1 border-l-4 p-5 no-underline transition hover:-translate-y-0.5 hover:shadow-md ${PRIORITY_EDGES[reading.priority]}`}>
         <span className="block text-sm text-(--mute)">{longDate(letter.createdAt.toISOString().slice(0, 10), language)}{letter.done && ` · ${words.letters.done}`}</span>
         <span className="block font-cond text-2xl text-(--ink)">{reading.sender}</span>
         <span className="block text-(--mute)">{reading.letterType}</span>

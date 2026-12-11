@@ -47,8 +47,8 @@ export function ReadingView(props: ReadingViewProps) {
   );
 }
 
-/** On a big screen: a light filled panel with a lichen top edge. On a phone, plain (it's one column anyway). */
-const PANEL_LOOK = "md:rounded-lg md:border-t-4 md:border-(--lichen) md:bg-(--mist) md:p-5";
+/** On a big screen: an outlined panel with a lichen top edge. On a phone, plain (it's one column anyway). */
+const PANEL_LOOK = "md:panel md:border-t-4 md:border-t-(--lichen) md:p-5";
 
 /**
  * What to do, the dates and the amounts: on a big screen, a panel on the

@@ -47,6 +47,24 @@
   .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); }
 }
 
+/* clari's panels: a thin outline, no fill. A utility (not a plain class)
+   so it works with breakpoints too: md:panel is a panel on big screens only. */
+@utility panel {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+/* The solid button, for the actions a page is for. */
+@utility button-solid {
+  display: inline-block;
+  border-radius: var(--radius);
+  background: var(--rock);
+  padding: 0.75rem 1.25rem;
+  color: white !important;
+  text-decoration: none;
+  &:hover { background: var(--slate); }
+}
+
 /*
  * The ghost: a frozen copy of the old page laid over the new one
  * while the wave wipes it away (see src/lib/motion/ghost.ts).

@@ -16,7 +16,7 @@ export function Steps({ steps }: { steps: Dictionary["home"]["steps"] }) {
 /** One step, numbered, with a lichen edge. */
 function Step({ number, title, text }: { number: number; title: string; text: string }) {
   return (
-    <div className="rounded-(--radius) border-t-4 border-(--lichen) bg-(--mist) p-5">
+    <div className="panel border-t-4 border-t-(--lichen) p-5">
       <p className="font-cond text-sm text-(--mute)">{number}</p>
       <h2 className="text-2xl">{title}</h2>
       <p className="mt-1">{text}</p>

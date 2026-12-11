@@ -21,5 +21,5 @@ export function KeepPhotosSwitch({ keepPhotos, words }: { keepPhotos: boolean; w
 
 /** Asks once more, then deletes the account and everything in it. */
 export function DeleteEverythingButton({ language, words }: { language: string; words: Dictionary["settings"] }) {
-  return <ConfirmButton label={words.deleteEverything} confirmLabel={words.reallyDelete} cancelLabel={words.cancel} onConfirm={() => deleteMyAccount(language)} />;
+  return <ConfirmButton label={words.deleteEverything} confirmLabel={words.reallyDelete} cancelLabel={words.cancel} onConfirm={() => deleteMyAccount(language)} solid />;
 }

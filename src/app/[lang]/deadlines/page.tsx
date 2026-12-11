@@ -44,7 +44,7 @@ type DateCardProps = { keyDate: DateAhead; language: Language; words: Dictionary
 /** A calendar tile with the day, then what it's for, how far away, which letter, and a calendar file. */
 function DateCard({ keyDate, language, words }: DateCardProps) {
   return (
-    <li className="flex gap-4 rounded-lg bg-(--mist) p-4">
+    <li className="panel flex gap-4 p-4">
       <CalendarTile date={keyDate.date} language={language} />
       <div className="min-w-0 space-y-1">
         <p className="text-lg font-medium">{keyDate.label}</p>
@@ -58,11 +58,11 @@ function DateCard({ keyDate, language, words }: DateCardProps) {
   );
 }
 
-/** A small white page-a-day calendar: the month on a lichen strip, the day big below. */
+/** A small page-a-day calendar: the month on a lichen strip, the day big below. */
 function CalendarTile({ date, language }: { date: string; language: Language }) {
   const { day, month } = calendarTile(date, language);
   return (
-    <div className="w-16 shrink-0 self-start overflow-hidden rounded-md bg-white text-center shadow-sm">
+    <div className="w-16 shrink-0 self-start overflow-hidden rounded-md border border-(--line) text-center">
       <p className="bg-(--lichen) py-0.5 font-cond text-sm text-(--rock) uppercase">{month}</p>
       <p className="py-1 font-cond text-3xl text-(--ink)">{day}</p>
     </div>
