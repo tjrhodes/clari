@@ -1,9 +1,15 @@
 # clari
 
+[![CI](https://github.com/tjrhodes/clari/actions/workflows/ci.yml/badge.svg)](https://github.com/tjrhodes/clari/actions/workflows/ci.yml)
+
 **Understand letters from Italian public offices.** Photograph a letter
 from the Agenzia delle Entrate, INPS, the comune or the ASL, and clari
 explains what it is, what it wants, by when, what happens if you ignore
 it, and drafts a reply when one makes sense. In English or Italian.
+
+Deadlines go straight into Google Calendar (or any calendar, as an .ics
+file), with reminders a week and a day before. On a phone, the camera
+opens with a page outline to line the letter up in.
 
 Live at [clari.tomrhodes.it](https://clari.tomrhodes.it). A portfolio
 piece by [Tom Rhodes](https://tomrhodes.it).
@@ -14,7 +20,8 @@ clari explains letters; it is not legal or tax advice.
 
 Next.js 16 (App Router, Cache Components) · TypeScript · React 19 ·
 Tailwind CSS 4 · MongoDB · Better Auth (Google sign-in) · Claude API
-(Sonnet 5.5) · Zod · GSAP · Vitest · nginx + PM2 on an OVH VPS.
+(Sonnet 5.5 reads, Haiku 5.5 translates) · Google Calendar API · Zod ·
+GSAP · Vitest · GitHub Actions · nginx + PM2 on an OVH VPS.
 
 ## How a letter is read
 
@@ -61,6 +68,13 @@ failure was the engine (it didn't know today's date; it treated every
 amount as money owed) or the expected answer being too strict (a
 sensible draft reply nobody had asked for). The letters hold personal
 data, so they and their results live outside the repo.
+
+**Translate the words, never the facts.** A letter is read once, in the
+reader's language. Switching language later sends only the words
+(summary, actions, labels) to Haiku, which costs a fraction of a cent;
+the dates, amounts and quotes from the letter are kept from the original
+reading, so a translation can't change a deadline. Each translation is
+saved, so it's paid for once.
 
 **A persona with limits.** Claude works *like* an experienced advisor at a
 CAF or patronato: calm, practical, specific about next steps. It is told
@@ -119,7 +133,20 @@ Other commands: `npm test` (unit tests), `npm run evals -- <cases.json>
 | `scripts/` | Evals, reading a folder of letters, syncing the site's look |
 | `deploy/` | nginx, PM2 and the deploy script |
 
+## How it was built
+
+I built clari with Claude (Anthropic's AI) as a pair programmer: I set
+the direction, the decisions and the code style, and reviewed and tested
+everything; commits where Claude wrote code say so in a `Co-Authored-By`
+line. The house rules it worked to are in
+[`CLAUDE.md`](CLAUDE.md): short methods, one source of truth for every
+value, names that read like sentences.
+
 ## Next
 
-Google Calendar sync for deadlines, a camera view with a page outline for
-multi-page letters, and visual polish.
+A daily cap for the open demo, an optional calendar of its own for
+clari's deadlines, and a design pass.
+
+## Licence
+
+[MIT](LICENSE).
